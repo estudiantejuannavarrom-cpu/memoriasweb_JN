@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MemoriaTech — Memoria Interna del Computador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;scroll-padding-top:80px;}
+body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#1f0a2e,#020617);color:#e5e7eb;min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* Gradient utilities */
+.gradient-text{background:linear-gradient(90deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.btn-gradient{background:linear-gradient(90deg,#a855f7,#ec4899);}
+
+/* Login overlay */
+#login-overlay{position:fixed;inset:0;background:radial-gradient(circle at top,#1f0a2e,#020617);display:flex;align-items:center;justify-content:center;z-index:2000;}
+#login-overlay.hidden{display:none;}
+.login-form{background:rgba(255,255,255,.05);backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.1);padding:3.5rem;border-radius:1.25rem;text-align:center;width:420px;max-width:90vw;position:relative;z-index:10;}
+.login-dots{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.login-dot{position:absolute;border-radius:50%;opacity:.1;animation:pulse 3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.1;transform:scale(1);}50%{opacity:.25;transform:scale(1.5);}}
+.login-logo{width:5rem;height:5rem;margin:0 auto 1rem;border-radius:1rem;background:linear-gradient(90deg,#a855f7,#ec4899);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2rem;font-weight:700;box-shadow:0 8px 20px rgba(168,85,247,.3);}
+.login-input{width:100%;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.08);border:none;color:#fff;font-size:.875rem;outline:none;font-family:inherit;margin-bottom:.75rem;transition:box-shadow .2s;}
+.login-input:focus{box-shadow:0 0 0 2px rgba(168,85,247,.5);}
+.login-input::placeholder{color:#6b7280;}
+.login-btn{width:100%;padding:1rem;border-radius:.75rem;background:linear-gradient(90deg,#a855f7,#ec4899);border:none;color:#fff;font-weight:600;font-size:.875rem;cursor:pointer;font-family:inherit;transition:opacity .2s;}
+.login-btn:hover{opacity:.9;}
+
+/* Scroll progress bar */
+#scroll-bar{position:fixed;top:0;left:0;height:3px;z-index:2001;background:linear-gradient(90deg,#a855f7,#ec4899);width:0%;transition:width .1s;}
+
+/* Header */
+#header{position:fixed;top:0;left:0;width:100%;z-index:1000;transition:background .3s;background:rgba(6,9,15,.75);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.05);}
+#header.scrolled{background:rgba(6,9,15,.95);}
+.header-inner{max-width:80rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:.75rem 1.25rem;}
+.logo{font-size:1.25rem;font-weight:700;cursor:pointer;text-decoration:none;}
+nav ul{display:flex;gap:1.25rem;list-style:none;}
+nav ul li a{color:#9ca3af;font-size:.875rem;text-decoration:none;cursor:pointer;transition:color .2s;position:relative;}
+nav ul li a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:linear-gradient(90deg,#a855f7,#ec4899);border-radius:9999px;transition:width .3s;}
+nav ul li a:hover{color:#fff;}
+nav ul li a:hover::after{width:100%;}
+#hamburger{display:none;background:none;border:none;color:#fff;cursor:pointer;padding:.5rem;}
+#mobile-menu{display:none;background:rgba(6,9,15,.98);border-bottom:1px solid rgba(255,255,255,.08);padding:.5rem 1.25rem 1rem;}
+#mobile-menu a{display:block;padding:.75rem 1rem;color:#9ca3af;text-decoration:none;font-size:.875rem;border-radius:.5rem;transition:background .2s,color .2s;}
+#mobile-menu a:hover{background:rgba(255,255,255,.05);color:#fff;}
+#btn-logout{position:fixed;right:1.25rem;top:1.25rem;z-index:1400;background:#db2777;color:#fff;border:none;padding:.5rem 1rem;border-radius:9999px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;box-shadow:0 4px 12px rgba(0,0,0,.3);}
+#btn-logout:hover{background:#ec4899;}
+
+/* Pages */
+#app{padding-top:72px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* Main layout */
+.container{max-width:80rem;margin:0 auto;padding:0 1.25rem;}
+.max-4xl{max-width:56rem;margin:0 auto;padding:0 1.25rem;}
+.max-2xl{max-width:42rem;margin:0 auto;padding:0 1.25rem;}
+.max-5xl{max-width:64rem;margin:0 auto;padding:0 1.25rem;}
+
+/* Section spacing */
+section{padding:5rem 1.25rem;}
+
+/* Cards & glass */
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:1.25rem;padding:1.5rem;}
+.card h2{font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:1rem;}
+.card .body{color:#9ca3af;line-height:1.7;}
+
+/* Memory cards grid */
+.memory-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem;}
+.memory-card{border-radius:1.25rem;overflow:hidden;cursor:pointer;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);transition:transform .35s,border-color .35s;text-decoration:none;display:block;color:inherit;}
+.memory-card:hover{transform:translateY(-12px);border-color:#a855f7;}
+.memory-card-header{height:9rem;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.memory-card-header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;}
+.memory-card-icon{font-size:2.25rem;transition:transform .3s;position:relative;z-index:1;}
+.memory-card:hover .memory-card-icon{transform:scale(1.1);}
+.memory-card-body{padding:1.25rem;}
+.memory-card-body h3{font-size:.9375rem;font-weight:700;color:#fff;margin-bottom:.5rem;}
+.memory-card-body p{color:#9ca3af;font-size:.875rem;line-height:1.6;margin-bottom:1rem;}
+.memory-card-btn{display:inline-block;padding:.375rem 1rem;background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;font-size:.75rem;font-weight:600;border-radius:.5rem;}
+
+/* Badges / tags */
+.tag{padding:.25rem .75rem;font-size:.75rem;font-weight:600;color:#c084fc;border-radius:9999px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);display:inline-block;}
+
+/* Hero */
+.hero{min-height:calc(100vh - 72px);display:flex;align-items:center;padding-top:2.5rem;position:relative;overflow:hidden;}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;max-width:80rem;margin:0 auto;padding:2.5rem 1.25rem;position:relative;z-index:10;}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.375rem .75rem;border-radius:9999px;font-size:.75rem;font-weight:600;color:#c084fc;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3);margin-bottom:1.25rem;}
+.badge-dot{width:.375rem;height:.375rem;background:#c084fc;border-radius:50%;animation:pulse-dot 2s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:.4;}}
+.hero h1{font-size:3.5rem;font-weight:700;line-height:1.15;margin-bottom:1.25rem;}
+.hero p{color:#9ca3af;font-size:1.125rem;margin-bottom:2rem;max-width:28rem;line-height:1.7;}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-primary{padding:.875rem 2rem;border-radius:9999px;background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;font-weight:600;font-size:.875rem;cursor:pointer;text-decoration:none;display:inline-block;border:none;font-family:inherit;box-shadow:0 8px 20px rgba(168,85,247,.3);transition:opacity .2s;}
+.btn-primary:hover{opacity:.9;}
+.btn-outline{padding:.875rem 2rem;border-radius:9999px;color:#fff;font-weight:600;font-size:.875rem;cursor:pointer;text-decoration:none;display:inline-block;border:1px solid rgba(168,85,247,.5);font-family:inherit;transition:background .2s;}
+.btn-outline:hover{background:rgba(168,85,247,.1);}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.5rem;}
+.hero-stat{text-align:center;}
+.hero-stat .val{font-size:1.5rem;font-weight:700;background:linear-gradient(90deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-stat .lbl{color:#6b7280;font-size:.75rem;margin-top:.125rem;}
+
+/* Chip visual */
+.chip-visual{display:flex;align-items:center;justify-content:center;}
+.chip-box{width:20rem;height:20rem;border-radius:1.5rem;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(236,72,153,.15));border:1px solid rgba(168,85,247,.3);}
+.chip-badge{position:absolute;font-size:.75rem;font-weight:600;color:#fff;padding:.25rem .625rem;border-radius:9999px;}
+.chip-badge.top-right{top:1rem;right:1rem;background:linear-gradient(90deg,#a855f7,#ec4899);}
+.chip-badge.bot-left{bottom:1rem;left:1rem;background:rgba(219,39,119,.8);}
+.chip-badge.bot-right{bottom:1rem;right:1rem;background:rgba(124,58,237,.8);}
+
+/* Glow orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+.orb-purple{width:24rem;height:24rem;background:rgba(126,34,206,.2);}
+.orb-pink{width:20rem;height:20rem;background:rgba(157,23,77,.2);}
+
+/* Content card */
+.content-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:1.25rem;padding:1.5rem;margin-bottom:1.5rem;}
+.content-card h2{font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:1rem;}
+.content-card .text{color:#9ca3af;line-height:1.7;}
+
+/* Section image banner */
+.section-img-banner{width:100%;height:14rem;object-fit:cover;border-radius:1rem;margin-bottom:1.75rem;opacity:.8;border:1px solid rgba(255,255,255,.07);}
+.section-img-banner-sm{width:100%;height:10rem;object-fit:cover;border-radius:.75rem;margin-bottom:1.25rem;opacity:.75;border:1px solid rgba(255,255,255,.06);}
+.card-img{width:100%;height:8rem;object-fit:cover;border-radius:.75rem;margin-bottom:1rem;opacity:.75;}
+.inline-img-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.25rem 0;}
+.inline-img-row img{width:100%;height:9rem;object-fit:cover;border-radius:.75rem;opacity:.7;border:1px solid rgba(255,255,255,.07);}
+.inline-img-full{width:100%;height:12rem;object-fit:cover;border-radius:.75rem;margin:1.25rem 0;opacity:.75;border:1px solid rgba(255,255,255,.07);}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:.875rem;}
+thead tr{border-bottom:1px solid rgba(255,255,255,.1);}
+th{padding:.75rem;font-weight:600;color:#6b7280;text-align:left;}
+td{padding:.75rem;border-bottom:1px solid rgba(255,255,255,.05);}
+.even-row{background:rgba(255,255,255,.02);}
+
+/* Timeline */
+.timeline-line{position:absolute;left:5rem;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgba(168,85,247,.4),rgba(236,72,153,.4),transparent);}
+.timeline-dot{position:absolute;left:4.5rem;width:1rem;height:1rem;border-radius:50%;background:linear-gradient(90deg,#a855f7,#ec4899);margin-top:.75rem;}
+.timeline-item{padding-left:6.5rem;margin-bottom:2rem;position:relative;}
+.timeline-content{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:.75rem;padding:1rem;}
+.timeline-year{font-weight:700;font-size:1.125rem;background:linear-gradient(90deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.timeline-event{color:#fff;font-weight:600;font-size:.875rem;margin:.25rem 0;}
+.timeline-desc{color:#9ca3af;font-size:.75rem;line-height:1.6;}
+
+/* Quiz */
+.quiz-bar{height:.5rem;border-radius:9999px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:1.5rem;}
+.quiz-bar-fill{height:100%;background:linear-gradient(90deg,#a855f7,#ec4899);transition:width .4s ease;}
+.quiz-option{width:100%;text-align:left;padding:1rem;border-radius:.75rem;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#9ca3af;font-size:.875rem;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:.75rem;font-family:inherit;margin-bottom:.75rem;transition:background .2s,border-color .2s;}
+.quiz-option:hover:not(.answered){background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.4);}
+.quiz-option.correct{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.4);color:#86efac;}
+.quiz-option.wrong{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);color:#fca5a5;}
+.quiz-option.answered{cursor:default;}
+.opt-letter{width:1.75rem;height:1.75rem;border-radius:50%;background:rgba(255,255,255,.1);color:#9ca3af;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.opt-letter.correct{background:rgba(74,222,128,.2);color:#4ade80;}
+.opt-letter.wrong{background:rgba(248,113,113,.2);color:#f87171;}
+.quiz-explanation{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);border-radius:.75rem;padding:1rem;margin-bottom:1.25rem;display:none;}
+.quiz-explanation.visible{display:block;}
+.quiz-nav-btn{width:100%;padding:.875rem;background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;font-weight:600;border:none;border-radius:.75rem;cursor:pointer;font-family:inherit;font-size:.875rem;display:none;align-items:center;justify-content:center;gap:.5rem;transition:opacity .2s;}
+.quiz-nav-btn:hover{opacity:.9;}
+.quiz-nav-btn.visible{display:flex;}
+.result-card{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.3);border-radius:1.5rem;padding:2.5rem;text-align:center;margin-bottom:2rem;}
+.review-item{display:flex;align-items:flex-start;gap:.75rem;padding:1rem;border-radius:.75rem;margin-bottom:.75rem;}
+.review-correct{background:rgba(74,222,128,.05);border:1px solid rgba(74,222,128,.2);}
+.review-wrong{background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.2);}
+
+/* Glosario */
+.search-wrap{position:relative;margin-bottom:1.5rem;}
+.search-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#6b7280;pointer-events:none;}
+.search-input{width:100%;padding:.875rem 1rem .875rem 2.75rem;border-radius:.75rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:.875rem;outline:none;font-family:inherit;transition:box-shadow .2s;}
+.search-input:focus{box-shadow:0 0 0 1px rgba(168,85,247,.5);}
+.search-input::placeholder{color:#6b7280;}
+.filter-btns{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem;}
+.filter-btn{padding:.375rem .75rem;border-radius:9999px;font-size:.75rem;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#9ca3af;font-family:inherit;transition:all .2s;}
+.filter-btn.active{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;border-color:transparent;}
+.term-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:.75rem;padding:1rem;margin-bottom:.75rem;}
+.term-header{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;margin-bottom:.5rem;}
+.term-name{color:#c084fc;font-weight:700;font-size:.875rem;}
+.term-cat{font-size:.7rem;padding:.125rem .5rem;border-radius:9999px;background:rgba(168,85,247,.1);color:#c084fc;white-space:nowrap;}
+.term-def{color:#9ca3af;font-size:.875rem;line-height:1.6;}
+.terms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.75rem;}
+.cat-section{margin-bottom:2.5rem;}
+.cat-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;}
+.cat-title{color:#fff;font-weight:700;font-size:1.125rem;}
+.cat-line{flex:1;height:1px;background:rgba(255,255,255,.06);}
+.cat-count{color:#6b7280;font-size:.75rem;}
+
+/* Comparacion table */
+.comp-type-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.75rem;margin-bottom:2rem;}
+.comp-btn{padding:1rem;border-radius:.75rem;text-align:left;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);font-family:inherit;transition:all .2s;}
+.comp-btn.active{background:var(--comp-bg);border-color:var(--comp-border);}
+.comp-btn .type-name{font-weight:700;font-size:.875rem;}
+.comp-btn .type-full{color:#6b7280;font-size:.75rem;margin-top:.125rem;}
+.comp-table-wrap{overflow-x:auto;border-radius:1.25rem;border:1px solid rgba(255,255,255,.08);}
+#comp-table th,#comp-table td{padding:.875rem 1.25rem;}
+#comp-table thead{background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);}
+#comp-table th:first-child{text-align:left;color:#6b7280;min-width:10rem;}
+#comp-table th:not(:first-child){text-align:center;min-width:130px;}
+#comp-table td:first-child{color:#9ca3af;font-weight:500;}
+#comp-table td:not(:first-child){text-align:center;}
+.check-icon{color:#4ade80;font-size:1rem;}
+.x-icon{color:#f87171;font-size:1rem;}
+
+/* Benchmark bars */
+.bench-row{background:rgba(255,255,255,.03);border-radius:.75rem;padding:.75rem;margin-bottom:.75rem;}
+.bench-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;flex-wrap:wrap;gap:.5rem;}
+.bench-bar-bg{height:.5rem;border-radius:9999px;background:rgba(255,255,255,.06);overflow:hidden;}
+.bench-bar{height:100%;background:linear-gradient(90deg,#a855f7,#ec4899);border-radius:9999px;transition:width .8s ease;}
+.sort-btn{padding:.5rem 1rem;border-radius:.5rem;font-size:.75rem;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#9ca3af;font-family:inherit;transition:all .2s;margin-right:.5rem;margin-bottom:.5rem;}
+.sort-btn.active{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;border-color:transparent;}
+
+/* Stat box */
+.stat-box{padding:1.25rem;border-radius:1rem;}
+.stat-val{font-size:1.875rem;font-weight:700;background:linear-gradient(90deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-label{font-size:.875rem;font-weight:600;color:#fff;margin-top:.25rem;}
+.stat-sub{font-size:.75rem;color:#6b7280;margin-top:.125rem;}
+
+/* Grid helpers */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+
+/* Footer */
+footer{background:rgba(2,6,23,.95);border-top:1px solid rgba(255,255,255,.06);padding:3.5rem 1.25rem;}
+.footer-inner{max-width:72rem;margin:0 auto;}
+.footer-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2.5rem;margin-bottom:2.5rem;}
+.footer-brand h3{font-size:1.25rem;font-weight:700;margin-bottom:.75rem;}
+.footer-brand p{color:#6b7280;font-size:.875rem;line-height:1.7;}
+.footer-links h4{color:#fff;font-weight:600;font-size:.875rem;margin-bottom:1rem;}
+.footer-links ul{list-style:none;}
+.footer-links li{margin-bottom:.5rem;}
+.footer-links a{color:#6b7280;font-size:.875rem;text-decoration:none;cursor:pointer;transition:color .2s;}
+.footer-links a:hover{color:#c084fc;}
+.footer-newsletter h4{color:#fff;font-weight:600;font-size:.875rem;margin-bottom:1rem;}
+.footer-newsletter p{color:#6b7280;font-size:.875rem;margin-bottom:1rem;}
+.newsletter-row{display:flex;gap:.5rem;}
+.newsletter-input{flex:1;padding:.625rem .75rem;border-radius:.5rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:.875rem;outline:none;font-family:inherit;transition:box-shadow .2s;}
+.newsletter-input:focus{box-shadow:0 0 0 1px rgba(168,85,247,.5);}
+.newsletter-input::placeholder{color:#6b7280;}
+.newsletter-btn{padding:.625rem 1rem;background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;border:none;border-radius:.5rem;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .2s;}
+.newsletter-btn:hover{opacity:.9;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.06);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;}
+.footer-bottom p{color:#6b7280;font-size:.875rem;}
+.footer-tags{display:flex;gap:1rem;}
+.footer-tags span{color:#6b7280;font-size:.75rem;cursor:pointer;transition:color .2s;}
+.footer-tags span:hover{color:#c084fc;}
+
+/* Back to top */
+#back-to-top{position:fixed;bottom:1.5rem;right:1.5rem;z-index:1000;width:2.5rem;height:2.5rem;border-radius:50%;background:linear-gradient(90deg,#a855f7,#ec4899);border:none;color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 4px 12px rgba(168,85,247,.4);transition:opacity .2s;}
+#back-to-top.visible{display:flex;}
+#back-to-top:hover{opacity:.9;}
+
+/* Back link */
+.back-link{display:inline-flex;align-items:center;gap:.5rem;color:#9ca3af;font-size:.875rem;cursor:pointer;text-decoration:none;transition:color .2s;margin-bottom:2rem;}
+.back-link:hover{color:#fff;}
+
+/* Page hero image */
+.page-hero{height:16rem;border-radius:1.25rem;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:2rem;}
+.page-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;}
+.page-hero-inner{position:relative;z-index:10;text-align:center;}
+.page-hero-inner .emoji{font-size:3.75rem;display:block;margin-bottom:.75rem;}
+.page-hero-inner .title{color:#fff;font-size:1.5rem;font-weight:700;}
+
+/* Newsletter GIF */
+.newsletter-gif{width:100%;max-height:130px;object-fit:cover;border-radius:.75rem;margin-bottom:1rem;border:1px solid rgba(168,85,247,.2);}
+
+/* Responsive */
+@media(max-width:1024px){
+nav ul{display:none;}
+#hamburger{display:flex;}
+.hero-grid{grid-template-columns:1fr;text-align:center;}
+.chip-visual{display:none;}
+.hero h1{font-size:2.75rem;}
+.hero-btns{justify-content:center;}
+.hero-stats{justify-items:center;}
+.footer-grid{grid-template-columns:1fr;}
+.grid-4{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:640px){
+.hero h1{font-size:2.25rem;}
+.grid-2{grid-template-columns:1fr;}
+.grid-3{grid-template-columns:1fr;}
+.grid-4{grid-template-columns:1fr 1fr;}
+.comp-type-btns{grid-template-columns:repeat(2,1fr);}
+section{padding:3rem 1.25rem;}
+.inline-img-row{grid-template-columns:1fr;}
+}
+
+/* DDR progress bars */
+.ddr-bars .ddr-row{background:rgba(255,255,255,.04);border-radius:.5rem;padding:.75rem;margin-bottom:.5rem;}
+.ddr-row-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;}
+.ddr-row-bar-bg{height:.375rem;border-radius:9999px;background:rgba(255,255,255,.06);overflow:hidden;}
+.ddr-row-bar{height:100%;background:linear-gradient(90deg,#a855f7,#ec4899);border-radius:9999px;}
+
+/* Hierarchy */
+.hier-row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:.5rem;padding:.75rem;border-radius:.5rem;margin-bottom:.25rem;font-size:.875rem;align-items:center;}
+.hier-name{color:#fff;font-weight:600;}
+.hier-lat{color:#a78bfa;font-weight:500;}
+.hier-bw{color:#f472b6;font-weight:500;}
+.hier-size{color:#9ca3af;}
+.hier-cost{color:#6b7280;font-size:.75rem;}
+
+/* Cache pyramid */
+.cache-bar-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem;}
+.cache-bar{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-radius:.5rem;min-width:200px;}
+.cache-bar-name{color:#fff;font-weight:700;}
+.cache-bar-size{color:rgba(255,255,255,.8);font-size:.875rem;}
+.cache-bar-lat{color:#a78bfa;font-weight:600;font-size:.875rem;white-space:nowrap;}
+
+/* Section label */
+.section-label{color:#a855f7;font-size:.875rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.75rem;}
+.section-label.pink{color:#ec4899;}
+.section-label.violet{color:#8b5cf6;}
+.section-label.fuchsia{color:#d946ef;}
+
+/* Steps */
+.steps .step{display:flex;gap:.75rem;align-items:flex-start;padding:.75rem;border-radius:.5rem;margin-bottom:.75rem;}
+.step-num{width:1.75rem;height:1.75rem;border-radius:50%;background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* Pros / Cons */
+.pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.pros-title{color:#4ade80;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+.cons-title{color:#f87171;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+.pro-item,.con-item{display:flex;align-items:flex-start;gap:.5rem;font-size:.875rem;margin-bottom:.5rem;}
+.pro-dot{color:#4ade80;margin-top:.125rem;flex-shrink:0;}
+.con-dot{color:#f87171;margin-top:.125rem;flex-shrink:0;}
+
+/* Misc helpers */
+.gap-1{gap:.25rem;}.gap-2{gap:.5rem;}.gap-3{gap:.75rem;}.gap-4{gap:1rem;}
+.mb-2{margin-bottom:.5rem;}.mb-3{margin-bottom:.75rem;}.mb-4{margin-bottom:1rem;}.mb-5{margin-bottom:1.25rem;}.mb-6{margin-bottom:1.5rem;}.mb-8{margin-bottom:2rem;}.mb-10{margin-bottom:2.5rem;}.mb-12{margin-bottom:3rem;}
+.mt-2{margin-top:.5rem;}.mt-4{margin-top:1rem;}.mt-10{margin-top:2.5rem;}.mt-12{margin-top:3rem;}
+.flex{display:flex;}.flex-wrap{flex-wrap:wrap;}.items-center{align-items:center;}.items-start{align-items:flex-start;}.justify-center{justify-content:center;}.justify-between{justify-content:space-between;}
+.text-center{text-align:center;}.text-right{text-align:right;}
+.text-xs{font-size:.75rem;}.text-sm{font-size:.875rem;}.text-base{font-size:1rem;}.text-lg{font-size:1.125rem;}.text-xl{font-size:1.25rem;}.text-2xl{font-size:1.5rem;}.text-3xl{font-size:1.875rem;}.text-4xl{font-size:2.25rem;}
+.font-semibold{font-weight:600;}.font-bold{font-weight:700;}
+.text-white{color:#fff;}.text-gray{color:#9ca3af;}.text-muted{color:#6b7280;}
+.text-purple{color:#c084fc;}.text-pink{color:#f472b6;}.text-violet{color:#a78bfa;}.text-fuchsia{color:#e879f9;}.text-green{color:#4ade80;}.text-red{color:#f87171;}.text-rose{color:#fb7185;}
+.rounded{border-radius:.5rem;}.rounded-lg{border-radius:.75rem;}.rounded-xl{border-radius:.875rem;}.rounded-2xl{border-radius:1.25rem;}.rounded-full{border-radius:9999px;}
+.overflow-x-auto{overflow-x:auto;}
+.w-full{width:100%;}
+.hidden{display:none!important;}
+.divider{height:1px;background:rgba(255,255,255,.06);margin:1.5rem 0;}
+.leading-relaxed{line-height:1.7;}
+strong.purple{color:#c084fc;}.strong-pink{color:#f9a8d4;}.strong-violet{color:#a78bfa;}
+</style>
+</head>
+<body>
+
+<!-- Login overlay -->
+<div id="login-overlay">
+
+  <!-- FONDO GRANDE -->
+  <img src="./imagenes/fondo.avif" class="login-bg">
+
+  <div class="login-dots" id="login-dots"></div>
+
+  <div class="login-form">
+
+    <!-- SELLO PEQUEÑO -->
+    <img src="./imagenes/fondo 2.gif" class="login-symbol">
+
+    <div class="login-logo">M</div>
+
+    <h2 style="font-size:1.5rem;font-weight:700;color:#fff;margin-bottom:.5rem;">
+      MemoriaTech
+    </h2>
+
+    <p style="color:#9ca3af;font-size:.875rem;margin-bottom:2rem;">
+      Ingresa para acceder al contenido educativo
+    </p>
+
+    <form id="login-form">
+      <input class="login-input" type="text" placeholder="Usuario" required />
+      <input class="login-input" type="password" placeholder="Contraseña" required />
+      <button class="login-btn" type="submit">Ingresar →</button>
+    </form>
+
+  </div>
+</div>
+
+<style>
+
+/* CONTENEDOR */
+#login-overlay{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+
+/* IMAGEN FONDO */
+.login-bg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* OSCURECER */
+#login-overlay::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.65);
+}
+
+/* FORMULARIO */
+.login-form{
+  position:relative;
+  z-index:2;
+  background:rgba(17,24,39,0.85);
+  backdrop-filter:blur(12px);
+  padding:2rem;
+  border-radius:16px;
+  width:320px;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* SELLO PEQUEÑO */
+.login-symbol{
+  width:55px;
+  height:55px;
+  object-fit:contain;
+  display:block;
+  margin:0 auto 1rem;
+}
+
+/* INPUTS */
+.login-input{
+  width:100%;
+  padding:.75rem;
+  margin-bottom:1rem;
+  border-radius:8px;
+  border:1px solid #374151;
+  background:#111827;
+  color:#fff;
+}
+
+/* BOTON */
+.login-btn{
+  width:100%;
+  padding:.75rem;
+  border:none;
+  border-radius:8px;
+  background:linear-gradient(135deg,#3b82f6,#06b6d4);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.login-btn:hover{
+  opacity:.9;
+}
+
+</style>
+
+</style>
+<div id="scroll-bar"></div>
+
+<!-- Header -->
+<div id="header">
+  <div class="header-inner">
+    <a class="logo gradient-text" onclick="navigate('home')">MemoriaTech</a>
+    <nav>
+      <ul>
+        <li><a onclick="navigate('home')">Inicio</a></li>
+        <li><a onclick="navigate('ram')">RAM</a></li>
+        <li><a onclick="navigate('dram')">DRAM</a></li>
+        <li><a onclick="navigate('sram')">SRAM</a></li>
+        <li><a onclick="navigate('rendimiento')">Rendimiento</a></li>
+        <li><a onclick="navigate('avances')">Avances</a></li>
+        <li><a onclick="navigate('comparacion')">Comparar</a></li>
+        <li><a onclick="navigate('quiz')">Quiz</a></li>
+        <li><a onclick="navigate('glosario')">Glosario</a></li>
+      </ul>
+    </nav>
+    <button id="hamburger" onclick="toggleMobile()">
+      <svg id="ham-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <svg id="ham-close" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="mobile-menu">
+    <a onclick="navigate('home');closeMobile()">Inicio</a>
+    <a onclick="navigate('ram');closeMobile()">RAM</a>
+    <a onclick="navigate('dram');closeMobile()">DRAM</a>
+    <a onclick="navigate('sram');closeMobile()">SRAM</a>
+    <a onclick="navigate('rendimiento');closeMobile()">Rendimiento</a>
+    <a onclick="navigate('avances');closeMobile()">Avances</a>
+    <a onclick="navigate('comparacion');closeMobile()">Comparar</a>
+    <a onclick="navigate('quiz');closeMobile()">Quiz</a>
+    <a onclick="navigate('glosario');closeMobile()">Glosario</a>
+  </div>
+</div>
+
+<button id="btn-logout">Cerrar sesión</button>
+
+<div id="app">
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="orb orb-purple" style="top:-8rem;left:-8rem;"></div>
+    <div class="orb orb-pink" style="bottom:-6rem;right:-4rem;"></div>
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge"><span class="badge-dot"></span>Plataforma educativa · Tecnología de memoria</div>
+        <h1>Memoria <span class="gradient-text">Interna</span><br>del Computador</h1>
+        <p>RAM, DRAM y SRAM — Funcionamiento, rendimiento y avances tecnológicos explicados con profundidad y claridad.</p>
+        <div class="hero-btns">
+          <a class="btn-primary" href="#home-sections" onclick="scrollTo(document.getElementById('home-sections'))">Explorar contenido</a>
+          <a class="btn-outline" href="#home-historia" onclick="scrollTo(document.getElementById('home-historia'))">Ver historia</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="val">8</div><div class="lbl">Secciones</div></div>
+          <div class="hero-stat"><div class="val">10</div><div class="lbl">Preguntas quiz</div></div>
+          <div class="hero-stat"><div class="val">75+</div><div class="lbl">Términos glosario</div></div>
+        </div>
+      </div>
+      <div class="chip-visual">
+        <div class="chip-box">
+          <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=80" alt="RAM chip" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;" />
+          <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.25;" viewBox="0 0 340 340" fill="none">
+            <rect x="85" y="85" width="170" height="170" rx="8" stroke="#a855f7" stroke-width="1.5"/>
+            <rect x="105" y="105" width="130" height="130" rx="4" stroke="#ec4899" stroke-width="1"/>
+            <line x1="85" y1="115" x2="45" y2="115" stroke="#a855f7" stroke-width="1.5"/><circle cx="45" cy="115" r="3" fill="#a855f7"/>
+            <line x1="85" y1="140" x2="45" y2="140" stroke="#a855f7" stroke-width="1.5"/><circle cx="45" cy="140" r="3" fill="#a855f7"/>
+            <line x1="85" y1="165" x2="45" y2="165" stroke="#a855f7" stroke-width="1.5"/><circle cx="45" cy="165" r="3" fill="#a855f7"/>
+            <line x1="85" y1="190" x2="45" y2="190" stroke="#a855f7" stroke-width="1.5"/><circle cx="45" cy="190" r="3" fill="#a855f7"/>
+            <line x1="85" y1="215" x2="45" y2="215" stroke="#a855f7" stroke-width="1.5"/><circle cx="45" cy="215" r="3" fill="#a855f7"/>
+            <line x1="85" y1="240" x2="45" y2="240" stroke="#a855f7" stroke-width="1.5"/><circle cx="45" cy="240" r="3" fill="#a855f7"/>
+            <line x1="255" y1="115" x2="295" y2="115" stroke="#ec4899" stroke-width="1.5"/><circle cx="295" cy="115" r="3" fill="#ec4899"/>
+            <line x1="255" y1="140" x2="295" y2="140" stroke="#ec4899" stroke-width="1.5"/><circle cx="295" cy="140" r="3" fill="#ec4899"/>
+            <line x1="255" y1="165" x2="295" y2="165" stroke="#ec4899" stroke-width="1.5"/><circle cx="295" cy="165" r="3" fill="#ec4899"/>
+            <line x1="255" y1="190" x2="295" y2="190" stroke="#ec4899" stroke-width="1.5"/><circle cx="295" cy="190" r="3" fill="#ec4899"/>
+            <line x1="255" y1="215" x2="295" y2="215" stroke="#ec4899" stroke-width="1.5"/><circle cx="295" cy="215" r="3" fill="#ec4899"/>
+            <line x1="255" y1="240" x2="295" y2="240" stroke="#ec4899" stroke-width="1.5"/><circle cx="295" cy="240" r="3" fill="#ec4899"/>
+            <line x1="115" y1="85" x2="115" y2="45" stroke="#a855f7" stroke-width="1.5"/><circle cx="115" cy="45" r="3" fill="#a855f7"/>
+            <line x1="140" y1="85" x2="140" y2="45" stroke="#a855f7" stroke-width="1.5"/><circle cx="140" cy="45" r="3" fill="#a855f7"/>
+            <line x1="165" y1="85" x2="165" y2="45" stroke="#a855f7" stroke-width="1.5"/><circle cx="165" cy="45" r="3" fill="#a855f7"/>
+            <line x1="190" y1="85" x2="190" y2="45" stroke="#a855f7" stroke-width="1.5"/><circle cx="190" cy="45" r="3" fill="#a855f7"/>
+            <line x1="215" y1="85" x2="215" y2="45" stroke="#a855f7" stroke-width="1.5"/><circle cx="215" cy="45" r="3" fill="#a855f7"/>
+            <line x1="240" y1="85" x2="240" y2="45" stroke="#a855f7" stroke-width="1.5"/><circle cx="240" cy="45" r="3" fill="#a855f7"/>
+            <line x1="115" y1="255" x2="115" y2="295" stroke="#ec4899" stroke-width="1.5"/><circle cx="115" cy="295" r="3" fill="#ec4899"/>
+            <line x1="140" y1="255" x2="140" y2="295" stroke="#ec4899" stroke-width="1.5"/><circle cx="140" cy="295" r="3" fill="#ec4899"/>
+            <line x1="165" y1="255" x2="165" y2="295" stroke="#ec4899" stroke-width="1.5"/><circle cx="165" cy="295" r="3" fill="#ec4899"/>
+            <line x1="190" y1="255" x2="190" y2="295" stroke="#ec4899" stroke-width="1.5"/><circle cx="190" cy="295" r="3" fill="#ec4899"/>
+            <line x1="215" y1="255" x2="215" y2="295" stroke="#ec4899" stroke-width="1.5"/><circle cx="215" cy="295" r="3" fill="#ec4899"/>
+            <line x1="240" y1="255" x2="240" y2="295" stroke="#ec4899" stroke-width="1.5"/><circle cx="240" cy="295" r="3" fill="#ec4899"/>
+            <text x="170" y="178" text-anchor="middle" fill="#a855f7" font-size="30" font-weight="bold">RAM</text>
+            <text x="170" y="200" text-anchor="middle" fill="#ec4899" font-size="11">MEMORY CHIP</text>
+          </svg>
+          <div class="chip-badge top-right">DDR5</div>
+          <div class="chip-badge bot-left">6400 MT/s</div>
+          <div class="chip-badge bot-right">1.1V</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section style="padding:5rem 1.25rem;">
+    <div class="container">
+      <!-- Banner image for About section -->
+      <img src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=1200&q=80" alt="Placa madre con módulos RAM" class="section-img-banner" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center;">
+        <div>
+          <p class="section-label">Acerca de</p>
+          <h2 class="text-3xl font-bold mb-5">¿De qué trata <span class="gradient-text">MemoriaTech</span>?</h2>
+          <p class="text-gray leading-relaxed mb-4">MemoriaTech es una plataforma educativa dedicada a explicar en profundidad la memoria interna del computador: RAM, DRAM, SRAM y todas sus variantes.</p>
+          <p class="text-gray leading-relaxed mb-6">Aprende cómo funcionan internamente estos componentes, cómo afectan al rendimiento del sistema y cuáles son los avances tecnológicos que están definiendo el futuro de la computación.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="tag">RAM</span><span class="tag">DRAM</span><span class="tag">SRAM</span><span class="tag">DDR5</span><span class="tag">LPDDR5X</span><span class="tag">HBM3E</span><span class="tag">Cache</span><span class="tag">Latencia</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box" style="background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);">
+            <div class="stat-val">5+</div><div class="stat-label">Tipos de Memoria</div><div class="stat-sub">RAM, DRAM, SRAM, HBM, PMem</div>
+          </div>
+          <div class="stat-box" style="background:rgba(236,72,153,.15);border:1px solid rgba(236,72,153,.3);">
+            <div class="stat-val">8400+</div><div class="stat-label">Velocidad DDR5</div><div class="stat-sub">MT/s máximo actual</div>
+          </div>
+          <div class="stat-box" style="background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);">
+            <div class="stat-val">&lt;1ns</div><div class="stat-label">Latencia L1</div><div class="stat-sub">Caché SRAM ultra rápida</div>
+          </div>
+          <div class="stat-box" style="background:rgba(217,70,239,.15);border:1px solid rgba(217,70,239,.3);">
+            <div class="stat-val">8</div><div class="stat-label">Secciones</div><div class="stat-sub">Contenido completo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cards -->
+  <section id="home-sections" style="padding:5rem 1.25rem;">
+    <div class="container">
+      <div class="text-center mb-12">
+        <p class="section-label">Contenido</p>
+        <h2 class="text-3xl font-bold mb-3">Todo sobre <span class="gradient-text">Memoria Interna</span></h2>
+        <p class="text-gray" style="max-width:28rem;margin:0 auto;">8 secciones con información detallada, comparaciones y un quiz interactivo</p>
+        <div style="width:6rem;height:.25rem;background:linear-gradient(90deg,#a855f7,#ec4899);margin:1rem auto 0;border-radius:9999px;"></div>
+      </div>
+      <div class="memory-cards">
+        <a class="memory-card" onclick="navigate('ram')">
+          <div class="memory-card-header" style="background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(168,85,247,.1))">
+            <img src="imagenes/ram principal.webp" alt="RAM" />
+            <div class="memory-card-icon">🖥️</div>
+          </div>
+          <div class="memory-card-body"><h3>Memoria RAM</h3><p>Funcionamiento, tipos y evolución. La base de todo sistema moderno.</p><span class="memory-card-btn">Ver más →</span></div>
+        </a>
+        <a class="memory-card" onclick="navigate('dram')">
+          <div class="memory-card-header" style="background:linear-gradient(135deg,rgba(236,72,153,.3),rgba(236,72,153,.1))">
+            <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=80" alt="DRAM chip" />
+            <div class="memory-card-icon">⚡</div>
+          </div>
+          <div class="memory-card-body"><h3>Memoria DRAM</h3><p>Memoria dinámica — el tipo más común en sistemas actuales.</p><span class="memory-card-btn">Ver más →</span></div>
+        </a>
+        <a class="memory-card" onclick="navigate('sram')">
+          <div class="memory-card-header" style="background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(139,92,246,.1))">
+            <img src="imagenes/sram principal.webp" alt="CPU cache SRAM" />
+            <div class="memory-card-icon">🚀</div>
+          </div>
+          <div class="memory-card-body"><h3>Memoria SRAM</h3><p>Alta velocidad para caché — sin ciclos de refresco.</p><span class="memory-card-btn">Ver más →</span></div>
+        </a>
+        <a class="memory-card" onclick="navigate('rendimiento')">
+          <div class="memory-card-header" style="background:linear-gradient(135deg,rgba(217,70,239,.3),rgba(217,70,239,.1))">
+            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&q=80" alt="Benchmark rendimiento" />
+            <div class="memory-card-icon">📊</div>
+          </div>
+          <div class="memory-card-body"><h3>Rendimiento</h3><p>Velocidad, latencia, ancho de banda y optimización.</p><span class="memory-card-btn">Ver más →</span></div>
+        </a>
+        <a class="memory-card" onclick="navigate('avances')">
+          <div class="memory-card-header" style="background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(236,72,153,.1))">
+            <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&q=80" alt="Tecnología futura" />
+            <div class="memory-card-icon">🔬</div>
+          </div>
+          <div class="memory-card-body"><h3>Avances Tecnológicos</h3><p>DDR5, LPDDR5X, HBM3E y el futuro de la memoria.</p><span class="memory-card-btn">Ver más →</span></div>
+        </a>
+        <a class="memory-card" onclick="navigate('comparacion')">
+          <div class="memory-card-header" style="background:linear-gradient(135deg,rgba(236,72,153,.3),rgba(168,85,247,.1))">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&q=80" alt="Comparación datos" />
+            <div class="memory-card-icon">⚖️</div>
+          </div>
+          <div class="memory-card-body"><h3>Comparación</h3><p>Tabla comparativa interactiva de todos los tipos de memoria.</p><span class="memory-card-btn">Ver más →</span></div>
+        </a>
+        <a class="memory-card" onclick="navigate('quiz')">
+          <div class="memory-card-header" style="background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(236,72,153,.1))">
+            <img src="imagenes/quiz 2.gif" alt="Quiz interactivo" />
+            <div class="memory-card-icon">❓</div>
+          </div>
+          <div class="memory-card-body"><h3>Quiz Interactivo</h3><p>Pon a prueba tus conocimientos sobre memoria con 10 preguntas.</p><span class="memory-card-btn">Ver más →</span></div>
+        </a>
+        <a class="memory-card" onclick="navigate('glosario')">
+          <div class="memory-card-header" style="background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(139,92,246,.1))">
+            <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&q=80" alt="Glosario técnico" />
+            <div class="memory-card-icon">📖</div>
+          </div>
+          <div class="memory-card-body"><h3>Glosario Técnico</h3><p>Definiciones de términos clave: latencia, bus, MHz, caché y más.</p><span class="memory-card-btn">Ver más →</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section id="home-historia" style="padding:5rem 1.25rem;">
+    <div style="max-width:56rem;margin:0 auto;">
+      <div class="text-center mb-12">
+        <p class="section-label pink">Historia</p>
+        <h2 class="text-3xl font-bold mb-3">Evolución de la <span class="gradient-text">Memoria</span></h2>
+        <p class="text-gray" style="max-width:28rem;margin:0 auto;">Desde los tubos de vacío hasta HBM3E — más de 75 años de innovación</p>
+        <div style="width:6rem;height:.25rem;background:linear-gradient(90deg,#a855f7,#ec4899);margin:1rem auto 0;border-radius:9999px;"></div>
+      </div>
+      <!-- Historia section image -->
+      <img src="https://images.unsplash.com/photo-1563089145-599997674d42?w=1000&q=80" alt="Historia de la computación" class="section-img-banner" />
+      <div style="position:relative;">
+        <div class="timeline-line"></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">1947</div><div class="timeline-event">Memoria de tubos Williams-Kilburn</div><div class="timeline-desc">Primera memoria electrónica de almacenamiento basada en tubos de rayos catódicos.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">1949</div><div class="timeline-event">Memoria de núcleos de ferrita</div><div class="timeline-desc">Jay Forrester inventa la memoria magnética de núcleos, usada hasta los 70s.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">1966</div><div class="timeline-event">Invención de la DRAM</div><div class="timeline-desc">Robert Dennard patenta la DRAM de un transistor en IBM — cambia todo.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">1970</div><div class="timeline-event">Primera DRAM comercial (Intel 1103)</div><div class="timeline-desc">Intel lanza el primer chip DRAM de 1 KB, marcando el inicio de la era moderna.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">1993</div><div class="timeline-event">SDRAM sincronizada</div><div class="timeline-desc">Samsung lanza la primera DRAM sincronizada, mejorando dramáticamente el rendimiento.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2000</div><div class="timeline-event">DDR — Doble tasa de datos</div><div class="timeline-desc">DDR transfiere datos en ambos flancos del reloj, duplicando el ancho de banda.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2014</div><div class="timeline-event">DDR4 — Menor voltaje</div><div class="timeline-desc">DDR4 opera a 1.2V, mejorando la eficiencia energética significativamente.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2020</div><div class="timeline-event">DDR5 — Nueva era</div><div class="timeline-desc">DDR5 duplica el ancho de banda de DDR4 con velocidades de hasta 8400+ MT/s.</div></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2024</div><div class="timeline-event">HBM3E — Inteligencia Artificial</div><div class="timeline-desc">La memoria apilada de 1.2 TB/s potencia los modelos de IA más avanzados.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section style="padding:5rem 1.25rem;">
+    <div style="max-width:48rem;margin:0 auto;text-align:center;">
+      <div style="padding:2.5rem;border-radius:1.5rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(88,28,135,.2),rgba(131,24,67,.2));pointer-events:none;"></div>
+        <!-- CTA background image -->
+        <img src="imagenes/quiz 3.gif" alt="Tecnología de memoria" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.1;pointer-events:none;" />
+        <div style="position:relative;z-index:1;">
+          <p style="font-size:2.5rem;margin-bottom:1rem;">🧠</p>
+          <h2 class="text-2xl font-bold text-white mb-3">¿Listo para poner a prueba tus conocimientos?</h2>
+          <p class="text-gray mb-6" style="max-width:28rem;margin:0 auto 1.75rem;">Completa el quiz interactivo con 10 preguntas sobre RAM, DRAM, SRAM y tecnologías de memoria.</p>
+          <div class="flex justify-center gap-4 flex-wrap">
+            <a class="btn-primary" onclick="navigate('quiz')">Empezar Quiz →</a>
+            <a class="btn-outline" onclick="navigate('comparacion')">Ver comparación</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- RAM PAGE -->
+<div class="page" id="page-ram">
+  <div style="padding:6rem 1.25rem 5rem;">
+    <div class="max-4xl">
+      <a class="back-link" onclick="navigate('home')">← Volver al inicio</a>
+      <div class="page-hero" style="background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(236,72,153,.2));border:1px solid rgba(168,85,247,.3);">
+        <img src="imagenes/ram.jpg" alt="Módulos RAM DDR5" />
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.15;" viewBox="0 0 800 256" fill="none">
+          <rect x="40" y="50" width="55" height="156" rx="4" stroke="#a855f7" stroke-width="1.5" fill="none"/><rect x="115" y="50" width="55" height="156" rx="4" stroke="#a855f7" stroke-width="1.5" fill="none"/><rect x="190" y="50" width="55" height="156" rx="4" stroke="#a855f7" stroke-width="1.5" fill="none"/><rect x="265" y="50" width="55" height="156" rx="4" stroke="#a855f7" stroke-width="1.5" fill="none"/><rect x="340" y="50" width="55" height="156" rx="4" stroke="#a855f7" stroke-width="1.5" fill="none"/>
+        </svg>
+        <div class="page-hero-inner"><span class="emoji">💾</span><span class="title">Memoria RAM</span></div>
+      </div>
+      <p class="section-label">Fundamentos</p>
+      <h1 class="text-4xl font-bold text-white mb-4">Memoria <span class="gradient-text">RAM</span></h1>
+      <p class="text-gray text-lg leading-relaxed mb-10">La Memoria de Acceso Aleatorio (RAM) es el componente fundamental de cualquier sistema computacional moderno.</p>
+
+      <div class="content-card"><h2>¿Qué es la RAM?</h2>
+        <img src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=800&q=80" alt="Módulos RAM en placa madre" class="card-img" />
+        <div class="text leading-relaxed"><p>La RAM (Random Access Memory) permite leer y escribir datos en cualquier orden con velocidades muy altas. A diferencia del almacenamiento permanente (HDD/SSD), la RAM es <strong style="color:#c084fc;">volátil</strong>: pierde sus datos cuando se corta la energía eléctrica. Esta característica la hace perfecta como área de trabajo temporal del procesador.</p></div></div>
+
+      <div class="content-card"><h2>Funcionamiento interno</h2><div class="text leading-relaxed"><p class="mb-4">La RAM funciona mediante celdas de memoria organizadas en una cuadrícula de filas y columnas. El controlador de memoria usa <strong style="color:#c084fc;">direcciones</strong> para acceder directamente a cualquier celda sin recorrer las demás.</p>
+        <div class="inline-img-row">
+          <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=80" alt="Circuito integrado de memoria" />
+          <img src="imagenes/ram 2.jpg" alt="Chip de memoria microscópico" />
+        </div>
+        <ul style="list-style:none;"><li style="display:flex;gap:.5rem;margin-bottom:.5rem;"><span style="color:#c084fc;margin-top:.125rem;">▸</span><span>Acceso directo mediante direcciones de memoria únicas</span></li><li style="display:flex;gap:.5rem;margin-bottom:.5rem;"><span style="color:#c084fc;margin-top:.125rem;">▸</span><span>Tiempos de acceso en el orden de los nanosegundos</span></li><li style="display:flex;gap:.5rem;margin-bottom:.5rem;"><span style="color:#c084fc;margin-top:.125rem;">▸</span><span>Transferencia de datos en paralelo con el bus del sistema</span></li><li style="display:flex;gap:.5rem;margin-bottom:.5rem;"><span style="color:#c084fc;margin-top:.125rem;">▸</span><span>Operaciones sincronizadas con el reloj del procesador</span></li></ul></div></div>
+
+      <div class="content-card"><h2>Tipos principales de RAM</h2><div class="text grid-2 gap-3">
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.15);border:1px solid rgba(236,72,153,.3);"><h4 style="color:#c084fc;font-weight:700;margin-bottom:.5rem;">DRAM</h4><p class="text-sm leading-relaxed">Memoria dinámica — necesita refrescarse constantemente. Es la más común en sistemas de escritorio y portátiles.</p></div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);"><h4 style="color:#a78bfa;font-weight:700;margin-bottom:.5rem;">SRAM</h4><p class="text-sm leading-relaxed">Memoria estática — no necesita refrescarse. Más rápida y cara, usada en cachés L1/L2/L3 del CPU.</p></div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);"><h4 style="color:#c084fc;font-weight:700;margin-bottom:.5rem;">SDRAM</h4><p class="text-sm leading-relaxed">DRAM sincrónica — sincronizada con el reloj del sistema para mayor eficiencia y coordinación.</p></div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(217,70,239,.15);border:1px solid rgba(217,70,239,.3);"><h4 style="color:#e879f9;font-weight:700;margin-bottom:.5rem;">DDR SDRAM</h4><p class="text-sm leading-relaxed">Doble tasa de datos — transfiere datos en cada flanco del reloj (subida y bajada), duplicando el ancho de banda.</p></div>
+      </div></div>
+
+      <div class="content-card"><h2>Evolución: DDR1 → DDR5</h2>
+        <img src="https://images.unsplash.com/photo-1625842268584-8f3296236761?w=800&q=80" alt="Evolución módulos DDR" class="card-img" />
+        <div class="text ddr-bars">
+        <div class="ddr-row"><div class="ddr-row-info"><div class="flex items-center gap-3"><span class="gradient-text font-bold" style="width:3rem;">DDR1</span><span class="text-muted text-xs">2000</span><span class="text-white text-sm">200–400 MT/s</span></div><span style="color:#f472b6;font-weight:600;font-size:.875rem;">2.5V</span></div><div class="ddr-row-bar-bg"><div class="ddr-row-bar" style="width:10%"></div></div></div>
+        <div class="ddr-row"><div class="ddr-row-info"><div class="flex items-center gap-3"><span class="gradient-text font-bold" style="width:3rem;">DDR2</span><span class="text-muted text-xs">2003</span><span class="text-white text-sm">400–800 MT/s</span></div><span style="color:#f472b6;font-weight:600;font-size:.875rem;">1.8V</span></div><div class="ddr-row-bar-bg"><div class="ddr-row-bar" style="width:25%"></div></div></div>
+        <div class="ddr-row"><div class="ddr-row-info"><div class="flex items-center gap-3"><span class="gradient-text font-bold" style="width:3rem;">DDR3</span><span class="text-muted text-xs">2007</span><span class="text-white text-sm">800–2133 MT/s</span></div><span style="color:#f472b6;font-weight:600;font-size:.875rem;">1.5V</span></div><div class="ddr-row-bar-bg"><div class="ddr-row-bar" style="width:50%"></div></div></div>
+        <div class="ddr-row"><div class="ddr-row-info"><div class="flex items-center gap-3"><span class="gradient-text font-bold" style="width:3rem;">DDR4</span><span class="text-muted text-xs">2014</span><span class="text-white text-sm">1600–3200 MT/s</span></div><span style="color:#f472b6;font-weight:600;font-size:.875rem;">1.2V</span></div><div class="ddr-row-bar-bg"><div class="ddr-row-bar" style="width:75%"></div></div></div>
+        <div class="ddr-row"><div class="ddr-row-info"><div class="flex items-center gap-3"><span class="gradient-text font-bold" style="width:3rem;">DDR5</span><span class="text-muted text-xs">2020</span><span class="text-white text-sm">4800–8400+ MT/s</span></div><span style="color:#f472b6;font-weight:600;font-size:.875rem;">1.1V</span></div><div class="ddr-row-bar-bg"><div class="ddr-row-bar" style="width:100%"></div></div></div>
+      </div></div>
+
+      <div class="content-card"><h2>¿Cuánta RAM necesito?</h2><div class="text grid-3 gap-3">
+        <div style="padding:1rem;border-radius:.75rem;text-align:center;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.2);"><p class="gradient-text" style="font-size:1.875rem;font-weight:700;">8 GB</p><p class="text-white font-semibold text-sm mb-2">Uso básico</p><p class="text-gray text-xs leading-relaxed">Navegación, ofimática y streaming. Mínimo para Windows 11.</p></div>
+        <div style="padding:1rem;border-radius:.75rem;text-align:center;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.2);"><p class="gradient-text" style="font-size:1.875rem;font-weight:700;">16 GB</p><p class="text-white font-semibold text-sm mb-2">Uso general</p><p class="text-gray text-xs leading-relaxed">Gaming, edición de fotos, múltiples pestañas. El estándar actual.</p></div>
+        <div style="padding:1rem;border-radius:.75rem;text-align:center;background:rgba(168,85,247,.2);border:1px solid rgba(168,85,247,.2);"><p class="gradient-text" style="font-size:1.875rem;font-weight:700;">32 GB+</p><p class="text-white font-semibold text-sm mb-2">Uso intensivo</p><p class="text-gray text-xs leading-relaxed">Edición de video 4K, virtualización, modelado 3D, programación avanzada.</p></div>
+      </div></div>
+
+      <div class="content-card"><h2>Importancia en el sistema</h2>
+        <img src="https://images.unsplash.com/photo-1587614382346-4ec70e388b28?w=800&q=80" alt="Sistema computacional con RAM" class="card-img" />
+        <div class="text leading-relaxed"><p>La RAM actúa como el <strong style="color:#c084fc;">área de trabajo del procesador</strong>. Cuando abres una aplicación, se carga desde el almacenamiento permanente a la RAM para que el CPU acceda rápidamente. Una mayor cantidad de RAM permite ejecutar más programas simultáneamente y manejar conjuntos de datos más grandes sin ralentizaciones ni swapping al disco.</p></div></div>
+
+      <div class="content-card"><h2>Anatomía de un módulo RAM</h2><div class="text"><p class="mb-5 leading-relaxed">Un módulo DIMM no es solo un chip; es un conjunto de componentes cuidadosamente diseñados sobre una pequeña placa de circuito impreso (PCB).</p>
+        <img src="imagenes/ram 3.jpg" alt="Anatomía módulo RAM" class="card-img" />
+        <div class="grid-2 gap-3 mb-4">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);"><p style="color:#c084fc;font-weight:700;font-size:.875rem;margin-bottom:.5rem;">🔲 Chips DRAM</p><p class="text-gray text-sm leading-relaxed">Los chips negros sobre la PCB. Un módulo DDR5 de 32 GB suele tener 8 o 16 chips de 2–4 GB cada uno, organizados en una o dos caras (single/double rank).</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);"><p style="color:#f472b6;font-weight:700;font-size:.875rem;margin-bottom:.5rem;">📋 SPD (Serial Presence Detect)</p><p class="text-gray text-sm leading-relaxed">Pequeño chip que almacena información del módulo: velocidad, latencias, fabricante y perfiles XMP/EXPO. El sistema lo lee al arrancar para configurar la memoria automáticamente.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><p style="color:#a78bfa;font-weight:700;font-size:.875rem;margin-bottom:.5rem;">🔑 Muesca de posicionamiento</p><p class="text-gray text-sm leading-relaxed">La ranura en el conector impide instalar el módulo al revés o en el slot equivocado. Cada generación DDR tiene la muesca en una posición diferente, garantizando incompatibilidad física entre generaciones.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);"><p style="color:#e879f9;font-weight:700;font-size:.875rem;margin-bottom:.5rem;">❄️ Disipador térmico (heatspreader)</p><p class="text-gray text-sm leading-relaxed">Lámina metálica (aluminio o cobre) que distribuye el calor generado por los chips. Esencial en módulos de alta frecuencia. Los modelos RGB añaden LEDs para iluminación.</p></div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+          <p style="color:#c084fc;font-weight:600;font-size:.875rem;margin-bottom:.5rem;">Factores de forma principales</p>
+          <div class="grid-3 gap-2">
+            <div style="text-align:center;padding:.75rem;border-radius:.5rem;background:rgba(168,85,247,.06);"><p class="text-white font-bold text-sm">DIMM</p><p class="text-muted text-xs">288 pines · Escritorio</p></div>
+            <div style="text-align:center;padding:.75rem;border-radius:.5rem;background:rgba(168,85,247,.06);"><p class="text-white font-bold text-sm">SO-DIMM</p><p class="text-muted text-xs">260 pines · Laptop</p></div>
+            <div style="text-align:center;padding:.75rem;border-radius:.5rem;background:rgba(168,85,247,.06);"><p class="text-white font-bold text-sm">LPDDR (on-board)</p><p class="text-muted text-xs">Soldada · Móvil/Ultrabook</p></div>
+          </div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>ECC — Corrección de errores</h2><div class="text"><p class="mb-5 leading-relaxed">La memoria ECC (Error-Correcting Code) agrega chips extra para detectar y corregir errores de un bit automáticamente, evitando corrupción de datos en aplicaciones críticas.</p>
+        <div class="grid-2 gap-4 mb-4">
+          <div style="padding:1.25rem;border-radius:.75rem;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);">
+            <p style="color:#4ade80;font-weight:700;font-size:.875rem;margin-bottom:.75rem;">✓ Memoria ECC</p>
+            <ul style="list-style:none;">
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8125rem;"><span style="color:#4ade80;">▸</span><span class="text-gray">Corrige errores de 1 bit automáticamente</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8125rem;"><span style="color:#4ade80;">▸</span><span class="text-gray">Detecta errores de 2 bits</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8125rem;"><span style="color:#4ade80;">▸</span><span class="text-gray">Servidores, estaciones de trabajo, datacenters</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8125rem;"><span style="color:#4ade80;">▸</span><span class="text-gray">Requiere CPU y placa madre compatible (Xeon, EPYC, Threadripper Pro)</span></li>
+              <li style="display:flex;gap:.5rem;font-size:.8125rem;"><span style="color:#4ade80;">▸</span><span class="text-gray">~2–3% más lenta, pero con seguridad de datos garantizada</span></li>
+            </ul>
+          </div>
+          <div style="padding:1.25rem;border-radius:.75rem;background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);">
+            <p style="color:#f87171;font-weight:700;font-size:.875rem;margin-bottom:.75rem;">✗ Memoria No-ECC</p>
+            <ul style="list-style:none;">
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8125rem;"><span style="color:#f87171;">▸</span><span class="text-gray">Sin corrección de errores de hardware</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8125rem;"><span style="color:#f87171;">▸</span><span class="text-gray">Errores de bit pueden causar crashes o corrupción</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8125rem;"><span style="color:#f87171;">▸</span><span class="text-gray">PCs de consumo, gaming, uso doméstico</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8125rem;"><span style="color:#f87171;">▸</span><span class="text-gray">Compatible con cualquier plataforma doméstica</span></li>
+              <li style="display:flex;gap:.5rem;font-size:.8125rem;"><span style="color:#f87171;">▸</span><span class="text-gray">Más económica y ampliamente disponible</span></li>
+            </ul>
+          </div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);">
+          <p style="color:#c084fc;font-weight:600;font-size:.875rem;margin-bottom:.5rem;">💡 DDR5 con ECC on-die</p>
+          <p class="text-gray text-sm leading-relaxed">Todos los módulos DDR5 incluyen ECC <em>on-die</em> integrada en cada chip DRAM — esto reduce los errores internos del chip, pero es diferente a la ECC de sistema (que protege el bus completo). La ECC on-die no requiere hardware especial y viene de serie en DDR5.</p>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>¿Qué pasa cuando se llena la RAM?</h2><div class="text"><p class="mb-4 leading-relaxed">Cuando la RAM se agota, el sistema operativo activa el <strong style="color:#c084fc;">archivo de paginación (swap)</strong> — un espacio en el disco duro o SSD que simula RAM adicional. Sin embargo, la diferencia de velocidad es enorme:</p>
+        <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.25rem;">
+          <div style="display:flex;align-items:center;gap:1rem;padding:.75rem;border-radius:.5rem;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);">
+            <span style="font-size:1.5rem;">⚡</span>
+            <div><p class="text-white font-semibold text-sm">RAM DDR5</p><p style="color:#4ade80;font-size:.75rem;">~51–128 GB/s · ~14 ns de latencia</p></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;padding:.75rem;border-radius:.5rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">
+            <span style="font-size:1.5rem;">💿</span>
+            <div><p class="text-white font-semibold text-sm">SSD NVMe (swap)</p><p style="color:#c084fc;font-size:.75rem;">~3–7 GB/s · ~100 μs de latencia — ×7000 más lento</p></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;padding:.75rem;border-radius:.5rem;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);">
+            <span style="font-size:1.5rem;">🐌</span>
+            <div><p class="text-white font-semibold text-sm">HDD (swap)</p><p style="color:#f87171;font-size:.75rem;">~100–200 MB/s · ~10 ms — ×700,000 más lento</p></div>
+          </div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,193,7,.06);border:1px solid rgba(255,193,7,.2);">
+          <p style="color:#fbbf24;font-weight:600;font-size:.875rem;margin-bottom:.5rem;">⚠️ Señales de RAM insuficiente</p>
+          <p class="text-gray text-sm leading-relaxed">El disco se activa constantemente · Las aplicaciones tardan segundos en responder · El sistema muestra el indicador de carga sin parar · El administrador de tareas muestra uso de RAM >85% constante.</p>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>RAM según caso de uso</h2><div class="text">
+        <div style="display:flex;flex-direction:column;gap:.75rem;">
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">
+            <span style="font-size:1.75rem;flex-shrink:0;">🎮</span>
+            <div><p class="text-white font-semibold text-sm mb-1">Gaming</p><p class="text-gray text-sm leading-relaxed">16–32 GB DDR5-6000 CL30 en dual channel. La latencia importa más que la velocidad bruta. Los juegos modernos (AAA) usan 8–16 GB solos. 32 GB elimina el cuello de botella por completo.</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);">
+            <span style="font-size:1.75rem;flex-shrink:0;">🎬</span>
+            <div><p class="text-white font-semibold text-sm mb-1">Edición de video (4K/8K)</p><p class="text-gray text-sm leading-relaxed">64–128 GB DDR5 de alta velocidad. Adobe Premiere y DaVinci Resolve cargan el timeline completo en RAM. Con menos RAM, el sistema usa RAM de GPU como overflow, degradando el rendimiento hasta un 60%.</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">
+            <span style="font-size:1.75rem;flex-shrink:0;">🤖</span>
+            <div><p class="text-white font-semibold text-sm mb-1">IA / Machine Learning</p><p class="text-gray text-sm leading-relaxed">128 GB+ ECC DDR5 o HBM3. Los modelos de lenguaje grandes (LLMs) requieren enormes cantidades de memoria. LLaMA 70B necesita ~140 GB solo en pesos del modelo. HBM3E es la solución para centros de datos de IA.</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.75rem;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);">
+            <span style="font-size:1.75rem;flex-shrink:0;">🖥️</span>
+            <div><p class="text-white font-semibold text-sm mb-1">Servidores / Virtualización</p><p class="text-gray text-sm leading-relaxed">256 GB–12 TB ECC DDR5 / LRDIMM. Cada máquina virtual necesita RAM asignada. Un servidor con 512 GB puede alojar decenas de VMs de 8–16 GB, siendo la RAM el recurso más crítico de virtualización.</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+            <span style="font-size:1.75rem;flex-shrink:0;">💻</span>
+            <div><p class="text-white font-semibold text-sm mb-1">Laptop / Ultrabook</p><p class="text-gray text-sm leading-relaxed">8–32 GB LPDDR5X soldada. La RAM en laptops modernas es no removible — está integrada directamente al SoC (como en Apple M-series). La ventaja: menor latencia y consumo. La desventaja: no se puede actualizar.</p></div>
+          </div>
+        </div>
+      </div></div>
+
+      <div style="margin-top:3rem;padding:1.5rem;border-radius:1.25rem;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);">
+        <h3 class="text-white font-semibold mb-4">Continúa explorando</h3>
+        <div class="grid-4 gap-3">
+          <a onclick="navigate('dram')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#c084fc;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);transition:color .2s;">Memoria DRAM →</a>
+          <a onclick="navigate('sram')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#c084fc;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);transition:color .2s;">Memoria SRAM →</a>
+          <a onclick="navigate('rendimiento')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#c084fc;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);transition:color .2s;">Rendimiento →</a>
+          <a onclick="navigate('comparacion')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#c084fc;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);transition:color .2s;">Comparar tipos →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DRAM PAGE -->
+<div class="page" id="page-dram">
+  <div style="padding:6rem 1.25rem 5rem;">
+    <div class="max-4xl">
+      <a class="back-link" onclick="navigate('home')">← Volver al inicio</a>
+      <div class="page-hero" style="background:linear-gradient(135deg,rgba(236,72,153,.3),rgba(168,85,247,.2));border:1px solid rgba(236,72,153,.3);">
+        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=80" alt="Chip DRAM transistores" />
+        <div class="page-hero-inner"><span class="emoji">⚡</span><span class="title">Memoria DRAM</span></div>
+      </div>
+      <p class="section-label pink">Memoria Dinámica</p>
+      <h1 class="text-4xl font-bold text-white mb-4">Memoria <span class="gradient-text">DRAM</span></h1>
+      <p class="text-gray text-lg leading-relaxed mb-10">La Dynamic RAM es el tipo más utilizado en sistemas modernos por su alta densidad y costo accesible.</p>
+
+      <div class="content-card"><h2>¿Qué es la DRAM?</h2>
+        <img src="imagenes/Dram.avif" alt="Interior chip DRAM" class="card-img" />
+        <div class="text leading-relaxed"><p>La DRAM almacena cada bit en una celda compuesta por un transistor y un condensador (<strong style="color:#f9a8d4;">1T1C</strong>). El condensador puede estar cargado (1) o descargado (0). La naturaleza <strong style="color:#f9a8d4;">"dinámica"</strong> viene de que el condensador se descarga con el tiempo y debe refrescarse periódicamente para mantener los datos.</p></div></div>
+
+      <div class="content-card"><h2>El proceso de refresco</h2><div class="text"><p class="mb-5 leading-relaxed">Cada celda debe leerse y reescribirse miles de veces por segundo para evitar pérdida de datos. Este proceso ocurre cada ~64 ms por fila completa.</p>
+        <div class="steps">
+          <div class="step" style="background:rgba(236,72,153,.2);"><div class="step-num">1</div><p class="text-sm">El controlador detecta que las celdas necesitan refresco</p></div>
+          <div class="step" style="background:rgba(168,85,247,.2);"><div class="step-num">2</div><p class="text-sm">Se activa una fila completa de celdas de memoria</p></div>
+          <div class="step" style="background:rgba(236,72,153,.2);"><div class="step-num">3</div><p class="text-sm">Los amplificadores de detección leen los valores almacenados</p></div>
+          <div class="step" style="background:rgba(168,85,247,.2);"><div class="step-num">4</div><p class="text-sm">Los valores se reescriben en las celdas, restaurando la carga del condensador</p></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Arquitectura de celda DRAM (1T1C)</h2><div class="text"><p class="mb-5 leading-relaxed">La celda 1T1C es la más densa posible en CMOS. El transistor actúa como interruptor y el condensador almacena la carga que representa el bit.</p>
+        <div class="inline-img-row">
+          <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400&q=80" alt="Diagrama circuito electrónico" />
+          <img src="imagenes/dram silico.webp" alt="Transistores silicio" />
+        </div>
+        <div class="grid-3 gap-4">
+          <div style="padding:1rem;border-radius:.75rem;text-align:center;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);"><div style="font-size:1.875rem;margin-bottom:.5rem;">🔌</div><h4 style="color:#f472b6;font-weight:700;font-size:.875rem;margin-bottom:.5rem;">1 Transistor</h4><p class="text-gray text-xs leading-relaxed">Actúa como switch — permite o bloquea el acceso al condensador según la línea de palabra</p></div>
+          <div style="padding:1rem;border-radius:.75rem;text-align:center;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);"><div style="font-size:1.875rem;margin-bottom:.5rem;">⚡</div><h4 style="color:#f472b6;font-weight:700;font-size:.875rem;margin-bottom:.5rem;">1 Capacitor</h4><p class="text-gray text-xs leading-relaxed">Almacena el bit como carga eléctrica — se carga (~300 fF) para '1' y se descarga para '0'</p></div>
+          <div style="padding:1rem;border-radius:.75rem;text-align:center;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);"><div style="font-size:1.875rem;margin-bottom:.5rem;">🔄</div><h4 style="color:#f472b6;font-weight:700;font-size:.875rem;margin-bottom:.5rem;">Refresco</h4><p class="text-gray text-xs leading-relaxed">Ciclo automático cada ~64 ms — relée y reescribe toda la fila para restaurar la carga</p></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Variantes de DRAM</h2><div class="text">
+        <img src="https://images.unsplash.com/photo-1625842268584-8f3296236761?w=800&q=80" alt="Variantes memoria DRAM" class="card-img" />
+        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:.75rem;padding:1rem;margin-bottom:.75rem;display:flex;gap:1rem;"><div><div class="flex items-center gap-2 mb-1"><span style="color:#f472b6;font-weight:700;font-size:.875rem;">SDRAM</span><span class="text-xs" style="padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.05);color:#9ca3af;">1993</span></div><span class="text-gray text-sm">Sincronizada con el reloj del sistema — primera DRAM moderna, base de todas las siguientes generaciones.</span></div></div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:.75rem;padding:1rem;margin-bottom:.75rem;"><div class="flex items-center gap-2 mb-1"><span style="color:#f472b6;font-weight:700;font-size:.875rem;">DDR / DDR2 / DDR3 / DDR4 / DDR5</span><span class="text-xs" style="padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.05);color:#9ca3af;">2000–2020</span></div><p class="text-gray text-sm">Evolución de SDRAM. Cada generación duplica aproximadamente el ancho de banda y reduce el voltaje.</p></div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:.75rem;padding:1rem;margin-bottom:.75rem;"><div class="flex items-center gap-2 mb-1"><span style="color:#f472b6;font-weight:700;font-size:.875rem;">GDDR6 / GDDR7</span><span class="text-xs" style="padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.05);color:#9ca3af;">GPUs</span></div><p class="text-gray text-sm">Variante para tarjetas gráficas con mayor ancho de banda (hasta 32 Gbps/pin) pero mayor consumo.</p></div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:.75rem;padding:1rem;margin-bottom:.75rem;"><div class="flex items-center gap-2 mb-1"><span style="color:#f472b6;font-weight:700;font-size:.875rem;">LPDDR5X</span><span class="text-xs" style="padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.05);color:#9ca3af;">Móviles</span></div><p class="text-gray text-sm">Baja potencia para smartphones y ultrabooks. Opera desde 0.5V con hasta 8533 MT/s.</p></div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:.75rem;padding:1rem;"><div class="flex items-center gap-2 mb-1"><span style="color:#f472b6;font-weight:700;font-size:.875rem;">HBM3E</span><span class="text-xs" style="padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.05);color:#9ca3af;">IA / HPC</span></div><p class="text-gray text-sm">Memoria apilada para aceleradores. Hasta 1.2 TB/s usando conexiones TSV por cada pila.</p></div>
+      </div></div>
+
+      <div class="content-card"><h2>DRAM vs SRAM — Comparativa detallada</h2><div class="text overflow-x-auto">
+        <table><thead><tr><th>Característica</th><th style="text-align:center;color:#f472b6;">DRAM</th><th style="text-align:center;color:#a78bfa;">SRAM</th></tr></thead>
+        <tbody>
+          <tr class="even-row"><td>Transistores/celda</td><td style="text-align:center;color:#fff;">1T + 1C</td><td style="text-align:center;color:#fff;">6T</td></tr>
+          <tr><td>Velocidad de acceso</td><td style="text-align:center;color:#fff;">60–100 ns</td><td style="text-align:center;color:#fff;">&lt; 1 ns</td></tr>
+          <tr class="even-row"><td>Densidad</td><td style="text-align:center;color:#fff;">Muy alta</td><td style="text-align:center;color:#fff;">Baja</td></tr>
+          <tr><td>Costo por bit</td><td style="text-align:center;color:#fff;">Bajo ($)</td><td style="text-align:center;color:#fff;">Muy alto ($$$)</td></tr>
+          <tr class="even-row"><td>Consumo energético</td><td style="text-align:center;color:#fff;">Moderado</td><td style="text-align:center;color:#fff;">Bajo (estático)</td></tr>
+          <tr><td>Requiere refresco</td><td style="text-align:center;color:#fff;">Sí (~64ms/fila)</td><td style="text-align:center;color:#fff;">No</td></tr>
+          <tr class="even-row"><td>Uso típico</td><td style="text-align:center;color:#fff;">RAM del sistema</td><td style="text-align:center;color:#fff;">Caché CPU</td></tr>
+          <tr><td>Capacidad típica</td><td style="text-align:center;color:#fff;">4–128 GB/módulo</td><td style="text-align:center;color:#fff;">32 KB–64 MB</td></tr>
+        </tbody></table>
+      </div></div>
+
+      <div class="content-card"><h2>Estructura interna de la DRAM: Bancos y filas</h2><div class="text"><p class="mb-5 leading-relaxed">La DRAM no es un bloque monolítico — está organizada en bancos, filas y columnas para permitir acceso eficiente y operaciones en paralelo.</p>
+        <div class="grid-3 gap-3 mb-4">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);text-align:center;"><p style="font-size:1.5rem;margin-bottom:.5rem;">🏦</p><p class="text-white font-bold text-sm mb-1">Banco (Bank)</p><p class="text-gray text-xs leading-relaxed">Subdivisión independiente de la DRAM. DDR4 tiene 16 bancos; DDR5 tiene 32. Cada banco puede estar activo mientras otros se refrescan, mejorando el paralelismo.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);text-align:center;"><p style="font-size:1.5rem;margin-bottom:.5rem;">↔️</p><p class="text-white font-bold text-sm mb-1">Fila (Row)</p><p class="text-gray text-xs leading-relaxed">El activar una fila (RAS - Row Address Strobe) abre millones de celdas en un solo banco. Este proceso tarda tRCD nanosegundos antes de que se pueda leer una columna.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);text-align:center;"><p style="font-size:1.5rem;margin-bottom:.5rem;">↕️</p><p class="text-white font-bold text-sm mb-1">Columna (Column)</p><p class="text-gray text-xs leading-relaxed">Una vez activa la fila, se selecciona una columna (CAS - Column Address Strobe). El CAS Latency (CL) es el tiempo de espera en ciclos de reloj hasta recibir el dato.</p></div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+          <p class="text-white font-semibold text-sm mb-3">Interleaving — Acceso paralelo entre bancos</p>
+          <p class="text-gray text-sm leading-relaxed">Mientras el banco A se refresca, el banco B puede recibir una nueva solicitud de acceso. Esta técnica de <strong style="color:#f472b6;">interleaving</strong> (intercalado) es fundamental para mantener el ancho de banda alto aunque cada banco individual tenga latencias considerables. DDR5 con 32 bancos logra un paralelismo significativamente mayor que DDR4 con 16 bancos.</p>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Fabricantes y proceso de manufactura</h2><div class="text"><p class="mb-5 leading-relaxed">Solo tres fabricantes producen la gran mayoría de la DRAM mundial, usando procesos litográficos de última generación.</p>
+        <img src="imagenes/Semiconductor.webp" alt="Fabricación semiconductor wafer" class="card-img" />
+        <div style="display:flex;flex-direction:column;gap:.75rem;mb-4;">
+          <div style="display:flex;gap:1rem;align-items:center;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+            <div style="width:3rem;height:3rem;border-radius:.5rem;background:rgba(59,130,246,.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;">🇰🇷</div>
+            <div style="flex:1;"><p class="text-white font-bold text-sm">Samsung Semiconductor</p><p class="text-gray text-xs mt-1">Líder mundial en DRAM (~40% cuota de mercado). Pioneros en proceso 1β (1-beta, ~14 nm). Fabrican chips para sus propios productos Galaxy y para otros OEMs. Usan tecnología EUV desde 2021.</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:center;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+            <div style="width:3rem;height:3rem;border-radius:.5rem;background:rgba(168,85,247,.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;">🇰🇷</div>
+            <div style="flex:1;"><p class="text-white font-bold text-sm">SK Hynix</p><p class="text-gray text-xs mt-1">Segundo mayor productor global (~30%). Proveedores clave de Apple (chips LPDDR para iPhone/Mac) y NVIDIA (HBM3/3E para A100, H100, H200). Proceso 1γ (1-gamma) en desarrollo con EUV multi-patterning.</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:center;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+            <div style="width:3rem;height:3rem;border-radius:.5rem;background:rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;">🇺🇸</div>
+            <div style="flex:1;"><p class="text-white font-bold text-sm">Micron Technology</p><p class="text-gray text-xs mt-1">Único fabricante de DRAM en EE.UU. (~25%). Bajo la marca Crucial en el mercado consumer. Sus chips DDR5 1β usan proceso de 10 nm de clase avanzada (1-alpha/1-beta). Fuerte en el segmento de servidores con módulos ECC.</p></div>
+          </div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,193,7,.05);border:1px solid rgba(255,193,7,.15);">
+          <p style="color:#fbbf24;font-weight:600;font-size:.875rem;margin-bottom:.5rem;">💡 El proceso litográfico</p>
+          <p class="text-gray text-sm leading-relaxed">Fabricar DRAM requiere 25–35 pasos de litografía en salas limpias de Clase 1 (menos de 1 partícula por pie cúbico). Un wafer de 300 mm produce miles de chips. El rendimiento (yield) — porcentaje de chips funcionales por wafer — determina directamente el costo final del producto.</p>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>GDDR — DRAM para gráficos</h2><div class="text"><p class="mb-5 leading-relaxed">La memoria GDDR (Graphics DDR) es una variante especializada de DRAM optimizada para las necesidades únicas de las GPUs: máximo ancho de banda, aunque a costa de mayor consumo y temperatura.</p>
+        <div class="overflow-x-auto">
+          <table><thead><tr><th>Versión</th><th style="text-align:center;">Velocidad</th><th style="text-align:center;">Ancho de banda</th><th style="text-align:center;">GPU referencia</th><th style="text-align:center;">Año</th></tr></thead>
+          <tbody>
+            <tr class="even-row"><td style="color:#f472b6;font-weight:700;">GDDR5</td><td style="text-align:center;color:#fff;">8 Gbps/pin</td><td style="text-align:center;color:#fff;">256 GB/s</td><td style="text-align:center;color:#9ca3af;">GTX 1080</td><td style="text-align:center;color:#6b7280;">2016</td></tr>
+            <tr><td style="color:#f472b6;font-weight:700;">GDDR6</td><td style="text-align:center;color:#fff;">16 Gbps/pin</td><td style="text-align:center;color:#fff;">448 GB/s</td><td style="text-align:center;color:#9ca3af;">RTX 3090</td><td style="text-align:center;color:#6b7280;">2019</td></tr>
+            <tr class="even-row"><td style="color:#f472b6;font-weight:700;">GDDR6X</td><td style="text-align:center;color:#fff;">21 Gbps/pin</td><td style="text-align:center;color:#fff;">936 GB/s</td><td style="text-align:center;color:#9ca3af;">RTX 4090</td><td style="text-align:center;color:#6b7280;">2022</td></tr>
+            <tr><td style="color:#f472b6;font-weight:700;">GDDR7</td><td style="text-align:center;color:#fff;">32 Gbps/pin</td><td style="text-align:center;color:#fff;">1.79 TB/s</td><td style="text-align:center;color:#9ca3af;">RTX 5090</td><td style="text-align:center;color:#6b7280;">2025</td></tr>
+          </tbody></table>
+        </div>
+        <p class="text-muted text-xs mt-3">* Ancho de banda calculado con bus de 384-bit en modo máximo configuración</p>
+      </div></div>
+
+      <div style="margin-top:3rem;padding:1.5rem;border-radius:1.25rem;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);">
+        <h3 class="text-white font-semibold mb-4">Continúa explorando</h3>
+        <div class="grid-4 gap-3">
+          <a onclick="navigate('ram')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#f472b6;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);">Memoria RAM →</a>
+          <a onclick="navigate('sram')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#f472b6;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);">Memoria SRAM →</a>
+          <a onclick="navigate('rendimiento')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#f472b6;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);">Rendimiento →</a>
+          <a onclick="navigate('comparacion')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#f472b6;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);">Comparar →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SRAM PAGE -->
+<div class="page" id="page-sram">
+  <div style="padding:6rem 1.25rem 5rem;">
+    <div class="max-4xl">
+      <a class="back-link" onclick="navigate('home')">← Volver al inicio</a>
+      <div class="page-hero" style="background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(168,85,247,.25));border:1px solid rgba(139,92,246,.35);">
+        <img src="imagenes/sram 1.jpg" alt="CPU cache SRAM procesador" />
+        <div class="page-hero-inner"><span class="emoji">🚀</span><span class="title">Memoria SRAM</span></div>
+      </div>
+      <p class="section-label violet">Memoria Estática</p>
+      <h1 class="text-4xl font-bold text-white mb-4">Memoria <span class="gradient-text">SRAM</span></h1>
+      <p class="text-gray text-lg leading-relaxed mb-10">La Static RAM es la memoria más rápida disponible en los procesadores modernos, utilizada como caché L1, L2 y L3.</p>
+
+      <div class="content-card"><h2>¿Qué es la SRAM?</h2>
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80" alt="Procesador CPU con caché SRAM" class="card-img" />
+        <div class="text leading-relaxed"><p class="mb-4">La SRAM (Static Random Access Memory) usa un circuito biestable (<strong style="color:#a78bfa;">flip-flop</strong>) de 6 transistores por celda para almacenar cada bit. A diferencia de la DRAM, no necesita ciclos de refresco — los datos persisten mientras haya energía eléctrica. Esto la hace significativamente más rápida pero también más costosa y con menor densidad de almacenamiento.</p><p>Por su costo elevado y baja densidad, la SRAM nunca se usa como memoria principal del sistema sino exclusivamente como <strong style="color:#a78bfa;">caché dentro del procesador</strong>, donde la velocidad es crítica.</p></div></div>
+
+      <div class="content-card"><h2>Celda de 6 transistores (6T)</h2><div class="text"><p class="mb-5 leading-relaxed">La celda básica de SRAM usa exactamente 6 transistores MOSFET formando dos inversores cruzados (biestable) más dos transistores de acceso al bus de datos.</p>
+        <div class="grid-3 gap-3 mb-5">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);"><p style="color:#a78bfa;font-weight:700;font-size:.875rem;margin-bottom:.25rem;">M1 & M2</p><p style="color:#fff;font-size:.75rem;font-weight:600;margin-bottom:.5rem;">Transistores de pull-down</p><p class="text-gray text-xs leading-relaxed">Forman los inversores — definen el estado lógico del flip-flop.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);"><p style="color:#a78bfa;font-weight:700;font-size:.875rem;margin-bottom:.25rem;">M3 & M4</p><p style="color:#fff;font-size:.75rem;font-weight:600;margin-bottom:.5rem;">Transistores de carga</p><p class="text-gray text-xs leading-relaxed">Mantienen el nivel de tensión correcto en los nodos de almacenamiento.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.15);border:1px solid rgba(236,72,153,.3);"><p style="color:#f472b6;font-weight:700;font-size:.875rem;margin-bottom:.25rem;">M5 & M6</p><p style="color:#fff;font-size:.75rem;font-weight:600;margin-bottom:.5rem;">Transistores de acceso</p><p class="text-gray text-xs leading-relaxed">Controlan la conexión al bus de datos activados por la 'word line'.</p></div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><p style="color:#a78bfa;font-weight:600;font-size:.875rem;margin-bottom:.5rem;">¿Por qué 6 transistores?</p><p class="text-sm leading-relaxed">Los dos inversores cruzados se mantienen mutuamente en estados opuestos (retroalimentación positiva), creando un estado estable sin necesidad de refresco.</p></div>
+      </div></div>
+
+      <div class="content-card"><h2>Caché L1, L2 y L3 en detalle</h2><div class="text"><p class="mb-5 leading-relaxed">Los procesadores modernos usan múltiples niveles de caché SRAM organizados en pirámide: cuanto más cerca del núcleo, más rápida y pequeña.</p>
+        <img src="https://images.unsplash.com/photo-1591799265444-d66432b91588?w=800&q=80" alt="Diagrama jerarquía caché CPU" class="card-img" />
+        <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem;">
+          <div class="cache-bar-row"><div class="cache-bar" style="background:rgba(139,92,246,.4);width:40%;"><span class="cache-bar-name">Caché L1</span><span class="cache-bar-size text-sm">32–64 KB</span></div><span class="cache-bar-lat">~1 ns</span></div>
+          <div class="cache-bar-row"><div class="cache-bar" style="background:rgba(168,85,247,.3);width:65%;"><span class="cache-bar-name">Caché L2</span><span class="cache-bar-size text-sm">256 KB–2 MB</span></div><span class="cache-bar-lat">~4 ns</span></div>
+          <div class="cache-bar-row"><div class="cache-bar" style="background:rgba(236,72,153,.25);width:90%;"><span class="cache-bar-name">Caché L3</span><span class="cache-bar-size text-sm">8–64 MB</span></div><span class="cache-bar-lat">~10–30 ns</span></div>
+          <div class="cache-bar-row"><div style="display:flex;justify-content:space-between;padding:.75rem 1rem;border-radius:.5rem;width:100%;background:rgba(100,116,139,.15);border:1px solid rgba(100,116,139,.3);"><span style="color:#9ca3af;font-weight:600;">RAM (DRAM)</span><span style="color:#9ca3af;font-size:.875rem;">GBs</span><span style="color:#6b7280;font-size:.875rem;">~60–100 ns</span></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.75rem;">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span style="color:#a78bfa;font-weight:700;font-size:1.125rem;">Caché L1</span><div class="flex gap-3 text-sm"><span class="text-white font-semibold">32–64 KB por núcleo</span><span class="text-gray">~1 ns</span></div></div><p class="text-gray text-sm leading-relaxed">Dividido en L1i (instrucciones) y L1d (datos). Latencia mínima. Acceso en el mismo ciclo de reloj.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span style="color:#c084fc;font-weight:700;font-size:1.125rem;">Caché L2</span><div class="flex gap-3 text-sm"><span class="text-white font-semibold">256 KB – 2 MB por núcleo</span><span class="text-gray">~4 ns</span></div></div><p class="text-gray text-sm leading-relaxed">Unificado (instrucciones + datos). Buffer intermedio entre L1 y L3.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span style="color:#f472b6;font-weight:700;font-size:1.125rem;">Caché L3</span><div class="flex gap-3 text-sm"><span class="text-white font-semibold">8–64 MB compartido</span><span class="text-gray">~10–30 ns</span></div></div><p class="text-gray text-sm leading-relaxed">Compartido entre todos los núcleos del procesador. En AMD Ryzen puede ser hasta 128 MB (3D V-Cache).</p></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Ventajas y desventajas</h2><div class="text pros-cons">
+        <div><div class="pros-title"><span style="width:1.25rem;height:1.25rem;border-radius:50%;background:rgba(74,222,128,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;">✓</span>Ventajas</div>
+          <div class="pro-item"><span class="pro-dot">▸</span><span>Sin ciclos de refresco necesarios</span></div>
+          <div class="pro-item"><span class="pro-dot">▸</span><span>Latencia extremadamente baja (&lt;1 ns)</span></div>
+          <div class="pro-item"><span class="pro-dot">▸</span><span>Bajo consumo en estado estático</span></div>
+          <div class="pro-item"><span class="pro-dot">▸</span><span>Alta frecuencia de operación</span></div>
+          <div class="pro-item"><span class="pro-dot">▸</span><span>Sin pérdida de tiempo en refresco</span></div>
+          <div class="pro-item"><span class="pro-dot">▸</span><span>Muy alta fiabilidad y estabilidad</span></div>
+        </div>
+        <div><div class="cons-title"><span style="width:1.25rem;height:1.25rem;border-radius:50%;background:rgba(248,113,113,.2);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;">✗</span>Desventajas</div>
+          <div class="con-item"><span class="con-dot">▸</span><span>6 transistores por celda (vs 1 en DRAM)</span></div>
+          <div class="con-item"><span class="con-dot">▸</span><span>Mucho menor densidad de almacenamiento</span></div>
+          <div class="con-item"><span class="con-dot">▸</span><span>Costo por bit muy elevado ($$$)</span></div>
+          <div class="con-item"><span class="con-dot">▸</span><span>Mayor área en silicio por bit</span></div>
+          <div class="con-item"><span class="con-dot">▸</span><span>No escala para grandes capacidades</span></div>
+          <div class="con-item"><span class="con-dot">▸</span><span>Mayor consumo bajo alta actividad</span></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Aplicaciones de la SRAM</h2><div class="text"><p class="mb-5">La SRAM se usa donde la velocidad es crítica y la capacidad es secundaria:</p>
+        <img src="https://images.unsplash.com/photo-1597852074816-d933c7d2b988?w=800&q=80" alt="Aplicaciones SRAM electrónica" class="card-img" />
+        <div class="grid-4 gap-3">
+          <div style="padding:.75rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div style="font-size:1.5rem;margin-bottom:.25rem;">🖥️</div><p class="text-white text-xs font-bold">CPU Cache</p><p class="text-muted text-xs mt-1 leading-tight">L1, L2, L3 en todos los procesadores modernos</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div style="font-size:1.5rem;margin-bottom:.25rem;">📱</div><p class="text-white text-xs font-bold">Microcontroladores</p><p class="text-muted text-xs mt-1 leading-tight">Memoria interna en Arduino, STM32 y similares</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div style="font-size:1.5rem;margin-bottom:.25rem;">🌐</div><p class="text-white text-xs font-bold">Redes</p><p class="text-muted text-xs mt-1 leading-tight">Buffers en routers y switches de alta velocidad</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div style="font-size:1.5rem;margin-bottom:.25rem;">🎮</div><p class="text-white text-xs font-bold">GPUs</p><p class="text-muted text-xs mt-1 leading-tight">Caché L1/L2 en NVIDIA y AMD para shaders</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div style="font-size:1.5rem;margin-bottom:.25rem;">📡</div><p class="text-white text-xs font-bold">FPGAs</p><p class="text-muted text-xs mt-1 leading-tight">Bloques de memoria configurable</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div style="font-size:1.5rem;margin-bottom:.25rem;">🏥</div><p class="text-white text-xs font-bold">Sistemas críticos</p><p class="text-muted text-xs mt-1 leading-tight">Aviación, medicina e industria</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div style="font-size:1.5rem;margin-bottom:.25rem;">🎵</div><p class="text-white text-xs font-bold">DSPs de audio</p><p class="text-muted text-xs mt-1 leading-tight">Procesadores de señal digital para audio profesional</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><div style="font-size:1.5rem;margin-bottom:.25rem;">🔧</div><p class="text-white text-xs font-bold">Registros CPU</p><p class="text-muted text-xs mt-1 leading-tight">Almacenamiento más rápido — justo dentro del ALU</p></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Futuro de la SRAM: SRAM 3D y eDRAM</h2><div class="text"><p class="mb-5">Con los límites del escalado plano, la industria explora nuevas arquitecturas para SRAM:</p>
+        <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80" alt="Futuro tecnología SRAM 3D" class="card-img" />
+        <div class="grid-3 gap-4">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);"><div style="font-size:1.5rem;margin-bottom:.5rem;">📦</div><p class="text-white font-bold text-sm mb-2">SRAM 3D (3D V-Cache)</p><p class="text-gray text-xs leading-relaxed">AMD apila capas adicionales de caché L3 sobre el die principal usando TSV. Ryzen 7 7800X3D tiene 96 MB de L3.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);"><div style="font-size:1.5rem;margin-bottom:.5rem;">⚡</div><p class="text-white font-bold text-sm mb-2">eDRAM</p><p class="text-gray text-xs leading-relaxed">DRAM embebida — combina la densidad de DRAM con la cercanía de SRAM. Usada en IBM POWER y Apple M chips.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.25);"><div style="font-size:1.5rem;margin-bottom:.5rem;">🔬</div><p class="text-white font-bold text-sm mb-2">Nuevos materiales</p><p class="text-gray text-xs leading-relaxed">SRAM con transistores de nanotubos de carbono o GaSb permite celdas más pequeñas con menor voltaje.</p></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>SRAM en procesadores reales</h2><div class="text"><p class="mb-5 leading-relaxed">Los procesadores modernos destinan una fracción sorprendentemente grande de su superficie de silicio a la SRAM de caché. Conocer la distribución real ayuda a entender las decisiones de diseño de cada arquitectura.</p>
+        <div style="display:flex;flex-direction:column;gap:.75rem;mb-4;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">
+            <div><p class="text-white font-semibold text-sm">AMD Ryzen 7 7800X3D</p><p class="text-muted text-xs">Zen 4 · 5 nm TSMC</p></div>
+            <div style="text-align:right;"><p style="color:#a78bfa;font-weight:700;">96 MB L3 (3D V-Cache)</p><p class="text-muted text-xs">32 MB L3 + 64 MB apilado</p></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">
+            <div><p class="text-white font-semibold text-sm">Intel Core i9-14900K</p><p class="text-muted text-xs">Raptor Lake · Intel 7</p></div>
+            <div style="text-align:right;"><p style="color:#a78bfa;font-weight:700;">36 MB L3</p><p class="text-muted text-xs">24 P-cores + 16 E-cores caché</p></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">
+            <div><p class="text-white font-semibold text-sm">Apple M4 Pro</p><p class="text-muted text-xs">Arm · 3 nm TSMC</p></div>
+            <div style="text-align:right;"><p style="color:#a78bfa;font-weight:700;">45 MB SLC</p><p class="text-muted text-xs">System-Level Cache + 28 MB L2</p></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">
+            <div><p class="text-white font-semibold text-sm">NVIDIA H100 SXM</p><p class="text-muted text-xs">Hopper · 4 nm TSMC</p></div>
+            <div style="text-align:right;"><p style="color:#a78bfa;font-weight:700;">50 MB L2</p><p class="text-muted text-xs">+ 80 GB HBM3 externo</p></div>
+          </div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.2);">
+          <p style="color:#a78bfa;font-weight:600;font-size:.875rem;margin-bottom:.5rem;">¿Por qué más caché = mejor rendimiento en gaming?</p>
+          <p class="text-gray text-sm leading-relaxed">En juegos como Cyberpunk 2077 o Starfield, el working set de datos activos (texturas inmediatas, geometría, IA de NPCs) supera frecuentemente los 32 MB. El AMD Ryzen 7800X3D con 96 MB de L3 reduce los cache misses que obligan al CPU a esperar la RAM (60–100 ns de penalización), logrando mejoras de FPS del 10–30% frente a chips del mismo IPC sin el caché adicional.</p>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Consumo y gestión de energía de la SRAM</h2><div class="text"><p class="mb-5 leading-relaxed">Aunque la SRAM tiene bajo consumo en estado estático, su consumo dinámico durante la operación puede ser significativo, especialmente en grandes cachés de servidor.</p>
+        <div class="grid-2 gap-4 mb-4">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);">
+            <p style="color:#4ade80;font-weight:700;font-size:.875rem;margin-bottom:.75rem;">Consumo estático (leakage)</p>
+            <p class="text-gray text-sm leading-relaxed mb-3">En reposo, la SRAM consume corriente de fuga a través de los transistores. En nodos pequeños (&lt;5 nm), el leakage aumenta drásticamente, siendo uno de los principales retos del escalado.</p>
+            <p style="color:#4ade80;font-size:.75rem;font-weight:600;">Solución: Power gating — desconectar alimentación a partes inactivas de la caché</p>
+          </div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);">
+            <p style="color:#f87171;font-weight:700;font-size:.875rem;margin-bottom:.75rem;">Consumo dinámico (switching)</p>
+            <p class="text-gray text-sm leading-relaxed mb-3">Cada operación de lectura/escritura conmuta millones de transistores. Una caché L3 de 64 MB puede consumir 5–15W bajo carga intensa, representando el 10–20% del TDP total del procesador.</p>
+            <p style="color:#f87171;font-size:.75rem;font-weight:600;">Solución: Frecuencias adaptativas y voltage scaling por dominio de caché</p>
+          </div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+          <p class="text-white font-semibold text-sm mb-2">Estados de bajo consumo en la caché</p>
+          <div class="grid-3 gap-2">
+            <div style="padding:.625rem;border-radius:.5rem;background:rgba(74,222,128,.05);text-align:center;"><p style="color:#4ade80;font-size:.75rem;font-weight:700;">Active</p><p class="text-muted text-xs mt-1">Operación normal, máximo consumo</p></div>
+            <div style="padding:.625rem;border-radius:.5rem;background:rgba(251,191,36,.05);text-align:center;"><p style="color:#fbbf24;font-size:.75rem;font-weight:700;">Retention</p><p class="text-muted text-xs mt-1">Datos preservados, voltaje reducido</p></div>
+            <div style="padding:.625rem;border-radius:.5rem;background:rgba(248,113,113,.05);text-align:center;"><p style="color:#f87171;font-size:.75rem;font-weight:700;">Power-off</p><p class="text-muted text-xs mt-1">Sin consumo, datos perdidos</p></div>
+          </div>
+        </div>
+      </div></div>
+
+      <div style="margin-top:3rem;padding:1.5rem;border-radius:1.25rem;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);">
+        <h3 class="text-white font-semibold mb-4">Continúa explorando</h3>
+        <div class="grid-4 gap-3">
+          <a onclick="navigate('ram')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#a78bfa;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">Memoria RAM →</a>
+          <a onclick="navigate('dram')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#a78bfa;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">Memoria DRAM →</a>
+          <a onclick="navigate('rendimiento')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#a78bfa;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">Rendimiento →</a>
+          <a onclick="navigate('comparacion')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#a78bfa;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">Comparar tipos →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RENDIMIENTO PAGE -->
+<div class="page" id="page-rendimiento">
+  <div style="padding:6rem 1.25rem 5rem;">
+    <div class="max-4xl">
+      <a class="back-link" onclick="navigate('home')">← Volver al inicio</a>
+      <div class="page-hero" style="background:linear-gradient(135deg,rgba(217,70,239,.3),rgba(168,85,247,.25));border:1px solid rgba(217,70,239,.35);">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&q=80" alt="Gráficos benchmark rendimiento" />
+        <div class="page-hero-inner"><span class="emoji">📊</span><span class="title">Rendimiento de Memoria</span></div>
+      </div>
+      <p class="section-label fuchsia">Métricas</p>
+      <h1 class="text-4xl font-bold text-white mb-4"><span class="gradient-text">Rendimiento</span> de la Memoria</h1>
+      <p class="text-gray text-lg leading-relaxed mb-10">Entender las métricas de rendimiento es clave para elegir la memoria correcta y optimizar el sistema para cada caso de uso.</p>
+
+      <div class="content-card"><h2>Métricas clave de rendimiento</h2>
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80" alt="Gráficos de rendimiento datos" class="card-img" />
+        <div class="text grid-2 gap-4">
+        <div style="padding:1.25rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);"><h4 style="color:#c084fc;font-weight:700;font-size:.875rem;margin-bottom:.25rem;">Latencia (CAS / CL)</h4><p style="color:#fff;font-size:1.5rem;font-weight:700;">~14 ns</p><p class="text-muted text-xs mb-3">Tiempo de respuesta DDR5-6000 CL30</p><p class="text-gray text-sm leading-relaxed">El tiempo desde que se solicita un dato hasta que el sistema lo entrega. Se mide en nanosegundos (ns). A menor latencia, mayor velocidad de respuesta.</p></div>
+        <div style="padding:1.25rem;border-radius:.75rem;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);"><h4 style="color:#f472b6;font-weight:700;font-size:.875rem;margin-bottom:.25rem;">Ancho de banda</h4><p style="color:#fff;font-size:1.5rem;font-weight:700;">96 GB/s</p><p class="text-muted text-xs mb-3">DDR5-6000 dual channel</p><p class="text-gray text-sm leading-relaxed">Velocidad de transferencia de datos entre la memoria y el procesador. Se mide en GB/s. Crítico para workloads que mueven grandes volúmenes de datos.</p></div>
+        <div style="padding:1.25rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);"><h4 style="color:#a78bfa;font-weight:700;font-size:.875rem;margin-bottom:.25rem;">Frecuencia / MT/s</h4><p style="color:#fff;font-size:1.5rem;font-weight:700;">6000 MT/s</p><p class="text-muted text-xs mb-3">DDR5 — 3000 MHz efectivos</p><p class="text-gray text-sm leading-relaxed">Número de transferencias por segundo. En DDR, la frecuencia efectiva es el doble del reloj base gracias al doble flanco.</p></div>
+        <div style="padding:1.25rem;border-radius:.75rem;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);"><h4 style="color:#e879f9;font-weight:700;font-size:.875rem;margin-bottom:.25rem;">tRCD / tRP / tRAS</h4><p style="color:#fff;font-size:1.5rem;font-weight:700;">Timings</p><p class="text-muted text-xs mb-3">Subtimings DRAM</p><p class="text-gray text-sm leading-relaxed">Tiempos adicionales de la DRAM: activar fila, precargar fila, tiempo activo mínimo.</p></div>
+      </div></div>
+
+      <div class="content-card"><h2>Comparativa DDR4 vs DDR5</h2><div class="text">
+        <div style="margin-bottom:1.25rem;">
+          <button class="sort-btn active" id="sort-bw" onclick="sortBench('bw')">Ordenar por ancho de banda</button>
+          <button class="sort-btn" id="sort-latency" onclick="sortBench('latency')">Ordenar por latencia</button>
+        </div>
+        <div id="bench-list"></div>
+        <p class="text-muted text-xs mt-4">* Ancho de banda en modo dual channel. Latencia calculada: (CL / MHz_base) × 2000 ns</p>
+      </div></div>
+
+      <div class="content-card"><h2>Canal simple vs Doble canal vs Quad channel</h2><div class="text"><p class="mb-5 leading-relaxed">El número de canales de memoria determina cuántos módulos operan en paralelo, multiplicando el ancho de banda disponible.</p>
+        <img src="imagenes/modulo ram.webp" alt="Módulos RAM dual channel instalados" class="card-img" />
+        <div class="grid-3 gap-4 mb-5">
+          <div style="padding:1rem;border-radius:.75rem;position:relative;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);"><span style="position:absolute;top:.75rem;right:.75rem;font-size:.75rem;padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.1);color:#9ca3af;">Básico</span><p class="text-gray text-xs mb-1">Single Channel</p><p class="text-white font-bold text-xl">51.2 GB/s</p><p style="color:#c084fc;font-size:.875rem;">64-bit</p><p class="text-muted text-xs mt-1">1 módulo</p></div>
+          <div style="padding:1rem;border-radius:.75rem;position:relative;background:rgba(236,72,153,.15);border:1px solid rgba(236,72,153,.3);"><span style="position:absolute;top:.75rem;right:.75rem;font-size:.75rem;padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.1);color:#9ca3af;">Recomendado</span><p class="text-gray text-xs mb-1">Dual Channel</p><p class="text-white font-bold text-xl">102.4 GB/s</p><p style="color:#c084fc;font-size:.875rem;">128-bit</p><p class="text-muted text-xs mt-1">2 módulos</p></div>
+          <div style="padding:1rem;border-radius:.75rem;position:relative;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);"><span style="position:absolute;top:.75rem;right:.75rem;font-size:.75rem;padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.1);color:#9ca3af;white-space:nowrap;">Servidores/HEDT</span><p class="text-gray text-xs mb-1">Quad Channel</p><p class="text-white font-bold text-xl">204.8 GB/s</p><p style="color:#c084fc;font-size:.875rem;">256-bit</p><p class="text-muted text-xs mt-1">4 módulos</p></div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);"><p style="color:#c084fc;font-weight:600;font-size:.875rem;margin-bottom:.5rem;">💡 Consejo de instalación</p><p class="text-sm leading-relaxed">Para dual channel, instala los módulos en los slots indicados como A2 y B2 (o A1 y B1) — no en slots adyacentes. Consulta el manual de tu placa madre.</p></div>
+      </div></div>
+
+      <div class="content-card"><h2>Jerarquía completa de memoria</h2><div class="text"><p class="mb-5 leading-relaxed">El sistema de memoria moderno opera en capas, cada una con diferente velocidad, capacidad y costo:</p>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:.5rem;padding:.5rem .75rem;margin-bottom:.25rem;font-size:.75rem;color:#6b7280;font-weight:600;"><span>Nivel</span><span>Latencia</span><span>Ancho de banda</span><span>Tamaño</span><span>Costo</span></div>
+        <div class="hier-row" style="background:rgba(139,92,246,.25);"><span class="hier-name">Registros CPU</span><span class="hier-lat">&lt;0.1 ns</span><span class="hier-bw">&gt;10 TB/s</span><span class="hier-size">Bytes</span><span class="hier-cost">N/A</span></div>
+        <div class="hier-row" style="background:rgba(139,92,246,.2);"><span class="hier-name">Caché L1</span><span class="hier-lat">~1 ns</span><span class="hier-bw">~4 TB/s</span><span class="hier-size">32–64 KB</span><span class="hier-cost">~$1000/GB</span></div>
+        <div class="hier-row" style="background:rgba(168,85,247,.15);"><span class="hier-name">Caché L2</span><span class="hier-lat">~4 ns</span><span class="hier-bw">~2 TB/s</span><span class="hier-size">256 KB–2 MB</span><span class="hier-cost">~$500/GB</span></div>
+        <div class="hier-row" style="background:rgba(168,85,247,.12);"><span class="hier-name">Caché L3</span><span class="hier-lat">~10–30 ns</span><span class="hier-bw">~1 TB/s</span><span class="hier-size">8–64 MB</span><span class="hier-cost">~$100/GB</span></div>
+        <div class="hier-row" style="background:rgba(236,72,153,.1);"><span class="hier-name">RAM (DRAM)</span><span class="hier-lat">~60–100 ns</span><span class="hier-bw">~100 GB/s</span><span class="hier-size">GBs</span><span class="hier-cost">~$5–8/GB</span></div>
+        <div class="hier-row" style="background:rgba(100,116,139,.1);"><span class="hier-name">SSD NVMe</span><span class="hier-lat">~100 μs</span><span class="hier-bw">~7 GB/s</span><span class="hier-size">TBs</span><span class="hier-cost">~$0.10/GB</span></div>
+        <div class="hier-row" style="background:rgba(100,116,139,.07);"><span class="hier-name">HDD</span><span class="hier-lat">~10 ms</span><span class="hier-bw">~200 MB/s</span><span class="hier-size">TBs</span><span class="hier-cost">~$0.03/GB</span></div>
+      </div></div>
+
+      <div class="content-card"><h2>XMP y EXPO — Overclocking automático</h2><div class="text"><p class="mb-5 leading-relaxed">La RAM se vende con perfiles de overclocking integrados que activan su velocidad nominal con un solo clic en la BIOS.</p>
+        <img src="https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=800&q=80" alt="BIOS overclocking XMP RAM" class="card-img" />
+        <div class="grid-2 gap-4 mb-5">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);"><div class="flex items-center gap-2 mb-2"><span>🔵</span><span class="text-white font-bold">XMP 3.0</span><span class="text-muted text-xs">(Intel)</span></div><p class="text-gray text-sm leading-relaxed">Extreme Memory Profile — estándar Intel. Hasta 2 perfiles personalizables. Compatible con Z690, Z790 y posteriores.</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(237,28,36,.1);border:1px solid rgba(237,28,36,.25);"><div class="flex items-center gap-2 mb-2"><span>🔴</span><span class="text-white font-bold">EXPO</span><span class="text-muted text-xs">(AMD)</span></div><p class="text-gray text-sm leading-relaxed">Extended Profiles for Overclocking — estándar AMD. Equivalente a XMP. Compatible con X670E, B650 y posteriores.</p></div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);"><p class="text-white font-semibold text-sm mb-3">Cómo activar XMP/EXPO:</p><ol style="list-style:none;">
+          <li class="flex items-start gap-3 text-sm text-gray mb-2"><span class="step-num">1</span>Reinicia el PC y entra a la BIOS (generalmente con Del o F2 al arrancar)</li>
+          <li class="flex items-start gap-3 text-sm text-gray mb-2"><span class="step-num">2</span>Busca la sección 'AI Tweaker', 'DRAM' o 'Memory' según tu placa</li>
+          <li class="flex items-start gap-3 text-sm text-gray mb-2"><span class="step-num">3</span>Selecciona el perfil XMP 3.0 o EXPO disponible</li>
+          <li class="flex items-start gap-3 text-sm text-gray"><span class="step-num">4</span>Guarda y reinicia — la RAM operará a su velocidad nominal</li>
+        </ol></div>
+      </div></div>
+
+      <div class="content-card"><h2>Guía de optimización del rendimiento</h2><div class="text grid-2 gap-3">
+        <div style="display:flex;gap:.75rem;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;flex-shrink:0;">🔀</span><div><p class="text-white font-semibold text-sm mb-1">Dual Channel siempre</p><p class="text-gray text-xs leading-relaxed">Dos módulos de 16 GB superan un solo módulo de 32 GB en prácticamente cualquier escenario.</p></div></div>
+        <div style="display:flex;gap:.75rem;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;flex-shrink:0;">⚡</span><div><p class="text-white font-semibold text-sm mb-1">Activa XMP/EXPO</p><p class="text-gray text-xs leading-relaxed">La RAM opera por defecto a 4800 MT/s (DDR5) sin el perfil. Actívalo para llegar a 6000–7200 MT/s.</p></div></div>
+        <div style="display:flex;gap:.75rem;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;flex-shrink:0;">🎯</span><div><p class="text-white font-semibold text-sm mb-1">Prioriza la latencia en gaming</p><p class="text-gray text-xs leading-relaxed">Para juegos, CL30 a 6000 MT/s suele superar CL40 a 7200 MT/s. La latencia absoluta importa más.</p></div></div>
+        <div style="display:flex;gap:.75rem;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;flex-shrink:0;">📦</span><div><p class="text-white font-semibold text-sm mb-1">Kits certificados</p><p class="text-gray text-xs leading-relaxed">Compra kits certificados (QVL) para tu placa. La compatibilidad garantiza estabilidad sin ajustes.</p></div></div>
+        <div style="display:flex;gap:.75rem;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;flex-shrink:0;">🌡️</span><div><p class="text-white font-semibold text-sm mb-1">Temperatura de la RAM</p><p class="text-gray text-xs leading-relaxed">La RAM DDR5 corre más caliente. Los disipadores mejoran la estabilidad en overclocking manual.</p></div></div>
+        <div style="display:flex;gap:.75rem;padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;flex-shrink:0;">🔧</span><div><p class="text-white font-semibold text-sm mb-1">Subtimings manuales</p><p class="text-gray text-xs leading-relaxed">Ajustar tRCD, tRP y tRAS puede dar 2–5% de mejora sobre XMP/EXPO con el mismo hardware.</p></div></div>
+      </div></div>
+
+      <div class="content-card"><h2>Impacto de la RAM en videojuegos — FPS reales</h2><div class="text"><p class="mb-5 leading-relaxed">La velocidad y cantidad de RAM impactan directamente los fotogramas por segundo, especialmente en CPUs con GPU integrada y en juegos CPU-intensivos.</p>
+        <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.25rem;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;padding:.5rem;font-size:.75rem;color:#6b7280;font-weight:600;"><span>Configuración</span><span style="text-align:center;">Avg FPS</span><span style="text-align:center;">1% Low</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;padding:.875rem;border-radius:.5rem;background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);">
+            <div><p class="text-white font-semibold text-sm">DDR4-3200 · Single CH · 8 GB</p><p class="text-muted text-xs">Configuración básica</p></div>
+            <p class="text-white font-bold" style="text-align:center;line-height:2.5rem;">74 FPS</p>
+            <p style="color:#f87171;font-weight:700;text-align:center;line-height:2.5rem;">51 FPS</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;padding:.875rem;border-radius:.5rem;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);">
+            <div><p class="text-white font-semibold text-sm">DDR5-4800 · Dual CH · 16 GB</p><p class="text-muted text-xs">Stock DDR5 sin XMP</p></div>
+            <p class="text-white font-bold" style="text-align:center;line-height:2.5rem;">112 FPS</p>
+            <p style="color:#fbbf24;font-weight:700;text-align:center;line-height:2.5rem;">78 FPS</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;padding:.875rem;border-radius:.5rem;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);">
+            <div><p class="text-white font-semibold text-sm">DDR5-6000 CL30 · Dual CH · 32 GB</p><p class="text-muted text-xs">Configuración óptima gaming</p></div>
+            <p class="text-white font-bold" style="text-align:center;line-height:2.5rem;">147 FPS</p>
+            <p style="color:#4ade80;font-weight:700;text-align:center;line-height:2.5rem;">118 FPS</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;padding:.875rem;border-radius:.5rem;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);">
+            <div><p class="text-white font-semibold text-sm">DDR5-7200 CL34 · Dual CH · 32 GB</p><p class="text-muted text-xs">Overclocking extremo</p></div>
+            <p class="text-white font-bold" style="text-align:center;line-height:2.5rem;">152 FPS</p>
+            <p style="color:#c084fc;font-weight:700;text-align:center;line-height:2.5rem;">124 FPS</p>
+          </div>
+        </div>
+        <p class="text-muted text-xs">* Resultados aproximados en Cyberpunk 2077 RT Ultra, 1080p, CPU Intel Core i9-14900K. El salto más grande viene de habilitar Dual Channel y XMP.</p>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,193,7,.05);border:1px solid rgba(255,193,7,.15);margin-top:1rem;">
+          <p style="color:#fbbf24;font-weight:600;font-size:.875rem;margin-bottom:.5rem;">⚠️ El cuello de botella depende del contexto</p>
+          <p class="text-gray text-sm leading-relaxed">En 4K, la GPU es casi siempre el cuello de botella y la RAM importa menos. En 1080p y 1440p con GPU potente, la RAM marca la diferencia. Con GPU integrada (AMD Ryzen iGPU), más velocidad de RAM puede mejorar el rendimiento gráfico un 30–50%.</p>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Tipos de timings: tRCD, tRP, tRAS explicados</h2><div class="text"><p class="mb-5 leading-relaxed">Los timings de la DRAM describen los ciclos de reloj necesarios para cada operación interna. Se expresan como CL-tRCD-tRP-tRAS (ej: 30-38-38-77).</p>
+        <div style="display:flex;flex-direction:column;gap:.75rem;margin-bottom:1.25rem;">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">
+            <div class="flex items-center justify-between mb-2"><span style="color:#c084fc;font-weight:700;font-size:.875rem;">CL — CAS Latency</span><span class="text-muted text-xs">El más importante</span></div>
+            <p class="text-gray text-sm leading-relaxed">Ciclos entre la selección de columna y la disponibilidad del dato. Típico DDR5: 30–40 ciclos. Latencia real en ns = (CL / (velocidad MT/s / 2000)).</p>
+          </div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);">
+            <div class="flex items-center justify-between mb-2"><span style="color:#f472b6;font-weight:700;font-size:.875rem;">tRCD — RAS to CAS Delay</span><span class="text-muted text-xs">Activación de fila</span></div>
+            <p class="text-gray text-sm leading-relaxed">Ciclos entre la activación de una fila (RAS) y la selección de columna (CAS). Determina cuánto tarda en "abrirse" una fila nueva. Típico: 38–50 ciclos en DDR5.</p>
+          </div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">
+            <div class="flex items-center justify-between mb-2"><span style="color:#a78bfa;font-weight:700;font-size:.875rem;">tRP — RAS Precharge</span><span class="text-muted text-xs">Precarga de fila</span></div>
+            <p class="text-gray text-sm leading-relaxed">Ciclos para "cerrar" una fila activa y precargar el banco antes de abrir otra. Si CL=tRCD=tRP, los subtimings están bien balanceados. Típico: 38–50 ciclos.</p>
+          </div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);">
+            <div class="flex items-center justify-between mb-2"><span style="color:#e879f9;font-weight:700;font-size:.875rem;">tRAS — Active to Precharge</span><span class="text-muted text-xs">Tiempo activo mínimo</span></div>
+            <p class="text-gray text-sm leading-relaxed">Mínimo de ciclos que una fila debe permanecer activa antes de poder precargarse. Calculado como tRCD + CL + 2 ciclos típicamente. Típico DDR5: 77–96 ciclos.</p>
+          </div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+          <p class="text-white font-semibold text-sm mb-2">Ejemplo real: DDR5-6000 CL30-38-38-77 a 6000 MT/s</p>
+          <p class="text-gray text-sm leading-relaxed">Latencia real CL = 30 / (6000/2000) = 30/3 = <strong style="color:#c084fc;">10.0 ns</strong> · tRCD = 38/3 = 12.7 ns · Latencia total primera palabra ≈ 22.7 ns. Comparado con DDR4-3200 CL16: 16/(3200/2000)= <strong style="color:#f472b6;">10.0 ns</strong> — ¡la misma latencia real a pesar del CL mayor!</p>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Configuración de rangos (Ranks)</h2><div class="text"><p class="mb-5 leading-relaxed">El rango (rank) define cuántos chips de 64 bits comparten la misma operación de lectura/escritura. Impacta tanto el rendimiento como la compatibilidad.</p>
+        <div class="grid-3 gap-3">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);text-align:center;">
+            <p style="font-size:1.5rem;margin-bottom:.5rem;">1️⃣</p>
+            <p class="text-white font-bold text-sm">Single Rank (1R)</p>
+            <p class="text-muted text-xs mt-2">Un solo banco de chips. Menor latencia. Módulos de menor capacidad (8–16 GB). Mejor overclocking.</p>
+          </div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);text-align:center;">
+            <p style="font-size:1.5rem;margin-bottom:.5rem;">2️⃣</p>
+            <p class="text-white font-bold text-sm">Dual Rank (2R)</p>
+            <p class="text-muted text-xs mt-2">Dos bancos alternos. Mayor ancho de banda efectivo. Módulos de 32–64 GB. Generalmente mayor rendimiento en producción.</p>
+          </div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);text-align:center;">
+            <p style="font-size:1.5rem;margin-bottom:.5rem;">4️⃣</p>
+            <p class="text-white font-bold text-sm">Quad Rank (4R)</p>
+            <p class="text-muted text-xs mt-2">Cuatro bancos. Solo en LRDIMM de servidor. Capacidades de 128 GB+. El controlador gestiona mayor carga eléctrica.</p>
+          </div>
+        </div>
+      </div></div>
+
+      <div style="margin-top:3rem;padding:1.5rem;border-radius:1.25rem;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);">
+        <h3 class="text-white font-semibold mb-4">Continúa explorando</h3>
+        <div class="grid-4 gap-3">
+          <a onclick="navigate('comparacion')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#e879f9;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);">Comparar tipos →</a>
+          <a onclick="navigate('avances')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#e879f9;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);">Avances →</a>
+          <a onclick="navigate('glosario')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#e879f9;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);">Glosario →</a>
+          <a onclick="navigate('quiz')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#e879f9;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);">Quiz →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AVANCES PAGE -->
+<div class="page" id="page-avances">
+  <div style="padding:6rem 1.25rem 5rem;">
+    <div class="max-4xl">
+      <a class="back-link" onclick="navigate('home')">← Volver al inicio</a>
+      <div class="page-hero" style="background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(236,72,153,.3));border:1px solid rgba(168,85,247,.3);">
+        <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=900&q=80" alt="Laboratorio tecnología avanzada" />
+        <div class="page-hero-inner"><span class="emoji">🔬</span><span class="title">Avances Tecnológicos</span></div>
+      </div>
+      <p class="section-label">Innovación</p>
+      <h1 class="text-4xl font-bold text-white mb-4"><span class="gradient-text">Avances</span> en Memoria</h1>
+      <p class="text-gray text-lg leading-relaxed mb-10">Las tecnologías de memoria evolucionan rápidamente. Conoce DDR5, LPDDR5X, HBM3E y el futuro de la memoria computacional.</p>
+
+      <div class="content-card"><h2>DDR5 — La nueva generación</h2>
+        <img src="imagenes/ddr5.png" alt="Módulos DDR5 modernos" class="card-img" />
+        <div class="text"><p class="mb-5 leading-relaxed">DDR5 es el estándar actual para PCs de escritorio y servidores de alta gama. Introducido en 2020, aporta mejoras sustanciales respecto a DDR4.</p>
+        <div class="grid-4 gap-3 mb-5">
+          <div style="padding:.75rem;border-radius:.75rem;text-align:center;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);"><div style="font-size:1.25rem;margin-bottom:.25rem;">⚡</div><p class="text-white font-bold text-sm">8400+ MT/s</p><p class="text-gray text-xs">Velocidad máx.</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;text-align:center;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);"><div style="font-size:1.25rem;margin-bottom:.25rem;">🔋</div><p class="text-white font-bold text-sm">1.1V</p><p class="text-gray text-xs">Voltaje</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;text-align:center;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);"><div style="font-size:1.25rem;margin-bottom:.25rem;">🔀</div><p class="text-white font-bold text-sm">2 canales</p><p class="text-gray text-xs">Canales/módulo</p></div>
+          <div style="padding:.75rem;border-radius:.75rem;text-align:center;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);"><div style="font-size:1.25rem;margin-bottom:.25rem;">📦</div><p class="text-white font-bold text-sm">128 GB</p><p class="text-gray text-xs">Capacidad máx.</p></div>
+        </div>
+        <p class="leading-relaxed">DDR5 implementa el regulador de voltaje en el módulo (PMIC), ECC integrada on-die, y divide cada módulo en dos subcanales independientes de 32 bits para mayor paralelismo.</p>
+      </div></div>
+
+      <div class="content-card"><h2>LPDDR5 y LPDDR5X — Móviles ultra eficientes</h2><div class="text"><p class="mb-5 leading-relaxed">Las variantes de baja potencia están diseñadas para smartphones, ultrabooks y SoCs donde la batería es crítica.</p>
+        <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&q=80" alt="Smartphone con LPDDR5" class="card-img" />
+        <div class="grid-2 gap-4">
+          <div style="padding:1.25rem;border-radius:.75rem;background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.25);"><div class="flex justify-between items-start mb-3"><span style="color:#f472b6;font-weight:700;font-size:1.125rem;">LPDDR5</span><span class="text-muted text-xs" style="padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.05);">2020</span></div><p class="text-white font-bold text-xl mb-1">6400 MT/s</p><p style="color:#c084fc;font-size:.875rem;">0.5V – 1.05V</p><p class="text-gray text-sm mt-2">Smartphones y tablets premium</p></div>
+          <div style="padding:1.25rem;border-radius:.75rem;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);"><div class="flex justify-between items-start mb-3"><span style="color:#f472b6;font-weight:700;font-size:1.125rem;">LPDDR5X</span><span class="text-muted text-xs" style="padding:.125rem .5rem;border-radius:9999px;background:rgba(255,255,255,.05);">2022</span></div><p class="text-white font-bold text-xl mb-1">8533 MT/s</p><p style="color:#c084fc;font-size:.875rem;">0.5V – 1.05V</p><p class="text-gray text-sm mt-2">Flagship phones y laptops delgadas</p></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>HBM — High Bandwidth Memory</h2><div class="text"><p class="mb-5 leading-relaxed">HBM apila múltiples capas de DRAM usando <strong style="color:#c084fc;">conexiones TSV</strong> (Through-Silicon Vias). Logra ancho de banda masivo en una huella diminuta, ideal para IA y HPC.</p>
+        <img src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=800&q=80" alt="GPU con HBM memoria apilada" class="card-img" />
+        <div class="grid-2 gap-3">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);"><div class="flex justify-between items-center mb-1"><span style="color:#c084fc;font-weight:700;">HBM2</span><span class="text-muted text-xs">2016</span></div><p class="text-white font-semibold text-sm">256 GB/s / pila</p><p class="text-gray text-xs mt-1">AMD Vega, NVIDIA V100</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);"><div class="flex justify-between items-center mb-1"><span style="color:#c084fc;font-weight:700;">HBM2E</span><span class="text-muted text-xs">2020</span></div><p class="text-white font-semibold text-sm">460 GB/s / pila</p><p class="text-gray text-xs mt-1">AMD Instinct MI100, A100</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);"><div class="flex justify-between items-center mb-1"><span style="color:#c084fc;font-weight:700;">HBM3</span><span class="text-muted text-xs">2022</span></div><p class="text-white font-semibold text-sm">819 GB/s / pila</p><p class="text-gray text-xs mt-1">NVIDIA H100, AMD MI300</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);"><div class="flex justify-between items-center mb-1"><span style="color:#c084fc;font-weight:700;">HBM3E</span><span class="text-muted text-xs">2024</span></div><p class="text-white font-semibold text-sm">1.2 TB/s / pila</p><p class="text-gray text-xs mt-1">NVIDIA H200, AMD MI300X</p></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Memoria Persistente (PMem / Optane)</h2><div class="text"><p class="mb-5 leading-relaxed">Las memorias persistentes combinan la velocidad de la DRAM con la no volatilidad del almacenamiento.</p>
+        <img src="https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&q=80" alt="Memoria persistente servidor" class="card-img" />
+        <div class="grid-2 gap-3">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;display:block;margin-bottom:.5rem;">💡</span><p class="text-white font-semibold text-sm">No volátil</p><p class="text-gray text-xs mt-1">Datos persisten sin energía eléctrica</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;display:block;margin-bottom:.5rem;">⚡</span><p class="text-white font-semibold text-sm">Velocidad DRAM</p><p class="text-gray text-xs mt-1">Acceso en nanosegundos como RAM</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;display:block;margin-bottom:.5rem;">📦</span><p class="text-white font-semibold text-sm">Alta capacidad</p><p class="text-gray text-xs mt-1">Hasta 512 GB por módulo DIMM</p></div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);"><span style="font-size:1.5rem;display:block;margin-bottom:.5rem;">🔄</span><p class="text-white font-semibold text-sm">Dual mode</p><p class="text-gray text-xs mt-1">Como RAM o almacenamiento NVMe ultra-rápido</p></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>CXL y el futuro de la memoria</h2><div class="text"><p class="mb-5 leading-relaxed">CXL (Compute Express Link) permite expandir y compartir pools de memoria entre múltiples CPUs y aceleradores sobre PCIe 5.0.</p>
+        <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&q=80" alt="Centro de datos del futuro IA" class="card-img" />
+        <div>
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.5rem;background:rgba(255,255,255,.03);margin-bottom:.5rem;"><div style="width:5rem;text-align:center;padding:.375rem;border-radius:.5rem;background:rgba(168,85,247,.15);color:#c084fc;font-size:.75rem;font-weight:700;flex-shrink:0;">2024–25</div><div><p class="text-white font-semibold text-sm">DDR5 + CXL 2.0</p><p class="text-gray text-sm">Expansión de memoria coherente entre CPUs y aceleradores en racks</p></div></div>
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.5rem;margin-bottom:.5rem;"><div style="width:5rem;text-align:center;padding:.375rem;border-radius:.5rem;background:rgba(168,85,247,.15);color:#c084fc;font-size:.75rem;font-weight:700;flex-shrink:0;">2025–26</div><div><p class="text-white font-semibold text-sm">LPDDR6 / DDR6</p><p class="text-gray text-sm">Próxima generación: velocidades >12800 MT/s, voltaje &lt;1.0V</p></div></div>
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.5rem;background:rgba(255,255,255,.03);margin-bottom:.5rem;"><div style="width:5rem;text-align:center;padding:.375rem;border-radius:.5rem;background:rgba(168,85,247,.15);color:#c084fc;font-size:.75rem;font-weight:700;flex-shrink:0;">2026+</div><div><p class="text-white font-semibold text-sm">Memoria fotónica</p><p class="text-gray text-sm">Transferencia con fotones — latencia casi nula entre procesadores</p></div></div>
+          <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;border-radius:.5rem;"><div style="width:5rem;text-align:center;padding:.375rem;border-radius:.5rem;background:rgba(168,85,247,.15);color:#c084fc;font-size:.75rem;font-weight:700;flex-shrink:0;">2028+</div><div><p class="text-white font-semibold text-sm">RAM cuántica</p><p class="text-gray text-sm">Estados cuánticos para computación cuántica de próxima generación</p></div></div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Tecnologías emergentes — Más allá de la DRAM</h2><div class="text"><p class="mb-5 leading-relaxed">La industria investiga activamente alternativas a la DRAM convencional que combinen no-volatilidad, alta velocidad y menor consumo.</p>
+        <div class="grid-2 gap-4 mb-4">
+          <div style="padding:1.25rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">
+            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;"><span style="font-size:1.5rem;">🧲</span><div><p class="text-white font-bold text-sm">MRAM — Magnetoresistive RAM</p><p class="text-muted text-xs">Everspin, Samsung</p></div></div>
+            <p class="text-gray text-sm leading-relaxed mb-3">Usa el spin de electrones (efecto magnetoresistivo) para almacenar bits. No volátil, velocidad cercana a SRAM, resistencia a la radiación. Ya en producción para sistemas embebidos y automotriz.</p>
+            <div class="grid-2 gap-2">
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(74,222,128,.05);"><p style="color:#4ade80;font-size:.7rem;font-weight:600;">✓ No volátil</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(74,222,128,.05);"><p style="color:#4ade80;font-size:.7rem;font-weight:600;">✓ Resistente a rad.</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(248,113,113,.05);"><p style="color:#f87171;font-size:.7rem;font-weight:600;">✗ Menor densidad</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(248,113,113,.05);"><p style="color:#f87171;font-size:.7rem;font-weight:600;">✗ Mayor costo</p></div>
+            </div>
+          </div>
+          <div style="padding:1.25rem;border-radius:.75rem;background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.2);">
+            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;"><span style="font-size:1.5rem;">🌡️</span><div><p class="text-white font-bold text-sm">PCM — Phase Change Memory</p><p class="text-muted text-xs">Intel Optane (descont.), IBM</p></div></div>
+            <p class="text-gray text-sm leading-relaxed mb-3">Cambia entre estado amorfo y cristalino usando calor. Alta densidad, no volátil, resistencia variable medible. Intel Optane fue la implementación más madura, descontinuada en 2022 por costos.</p>
+            <div class="grid-2 gap-2">
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(74,222,128,.05);"><p style="color:#4ade80;font-size:.7rem;font-weight:600;">✓ Alta densidad</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(74,222,128,.05);"><p style="color:#4ade80;font-size:.7rem;font-weight:600;">✓ No volátil</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(248,113,113,.05);"><p style="color:#f87171;font-size:.7rem;font-weight:600;">✗ Desgaste limitado</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(248,113,113,.05);"><p style="color:#f87171;font-size:.7rem;font-weight:600;">✗ Costo elevado</p></div>
+            </div>
+          </div>
+          <div style="padding:1.25rem;border-radius:.75rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);">
+            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;"><span style="font-size:1.5rem;">⚡</span><div><p class="text-white font-bold text-sm">ReRAM / RRAM — Resistive RAM</p><p class="text-muted text-xs">TSMC, Panasonic, Crossbar</p></div></div>
+            <p class="text-gray text-sm leading-relaxed mb-3">Almacena datos cambiando la resistencia de un material dieléctrico. Velocidades muy altas, escalado prometedor hasta 1 nm, potencialmente más densa que la NAND Flash.</p>
+            <div class="grid-2 gap-2">
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(74,222,128,.05);"><p style="color:#4ade80;font-size:.7rem;font-weight:600;">✓ Alta velocidad</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(74,222,128,.05);"><p style="color:#4ade80;font-size:.7rem;font-weight:600;">✓ Gran escalado</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(248,113,113,.05);"><p style="color:#f87171;font-size:.7rem;font-weight:600;">✗ En I+D</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(248,113,113,.05);"><p style="color:#f87171;font-size:.7rem;font-weight:600;">✗ Variabilidad</p></div>
+            </div>
+          </div>
+          <div style="padding:1.25rem;border-radius:.75rem;background:rgba(217,70,239,.08);border:1px solid rgba(217,70,239,.2);">
+            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;"><span style="font-size:1.5rem;">🔋</span><div><p class="text-white font-bold text-sm">FeRAM — Ferroelectric RAM</p><p class="text-muted text-xs">Texas Instruments, Fujitsu</p></div></div>
+            <p class="text-gray text-sm leading-relaxed mb-3">Usa materiales ferroeléctricos que mantienen su polarización sin energía. Extremadamente baja energía de escritura, millones de ciclos de reescritura, resistente a radiación. Ideal para IoT y dispositivos médicos.</p>
+            <div class="grid-2 gap-2">
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(74,222,128,.05);"><p style="color:#4ade80;font-size:.7rem;font-weight:600;">✓ Mínimo consumo</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(74,222,128,.05);"><p style="color:#4ade80;font-size:.7rem;font-weight:600;">✓ Endurance alta</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(248,113,113,.05);"><p style="color:#f87171;font-size:.7rem;font-weight:600;">✗ Baja densidad</p></div>
+              <div style="padding:.5rem;border-radius:.5rem;background:rgba(248,113,113,.05);"><p style="color:#f87171;font-size:.7rem;font-weight:600;">✗ Capacidad pequeña</p></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+
+      <div class="content-card"><h2>Apple Silicon y la memoria unificada</h2><div class="text"><p class="mb-5 leading-relaxed">Apple introdujo un paradigma distinto con sus chips M-series: la <strong style="color:#c084fc;">memoria unificada</strong> donde CPU, GPU y Neural Engine comparten el mismo pool de memoria física en el mismo paquete.</p>
+        <img src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=800&q=80" alt="Chip Apple Silicon M-series" class="card-img" />
+        <div class="grid-2 gap-4 mb-4">
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">
+            <p style="color:#c084fc;font-weight:700;font-size:.875rem;margin-bottom:.75rem;">Arquitectura tradicional (x86)</p>
+            <ul style="list-style:none;">
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8rem;"><span style="color:#f87171;margin-top:.125rem;">▸</span><span class="text-gray">CPU RAM y VRAM separadas físicamente</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8rem;"><span style="color:#f87171;margin-top:.125rem;">▸</span><span class="text-gray">Copia de datos CPU→GPU con latencia del bus PCIe</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8rem;"><span style="color:#f87171;margin-top:.125rem;">▸</span><span class="text-gray">Ancho de banda PCIe 5.0: ~64 GB/s</span></li>
+              <li style="display:flex;gap:.5rem;font-size:.8rem;"><span style="color:#f87171;margin-top:.125rem;">▸</span><span class="text-gray">Mayor consumo por duplicación de datos</span></li>
+            </ul>
+          </div>
+          <div style="padding:1rem;border-radius:.75rem;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);">
+            <p style="color:#4ade80;font-weight:700;font-size:.875rem;margin-bottom:.75rem;">Apple M-series (ARM)</p>
+            <ul style="list-style:none;">
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8rem;"><span style="color:#4ade80;margin-top:.125rem;">▸</span><span class="text-gray">CPU, GPU y NPU comparten la misma LPDDR5X</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8rem;"><span style="color:#4ade80;margin-top:.125rem;">▸</span><span class="text-gray">Sin copia de datos — acceso directo entre cores</span></li>
+              <li style="display:flex;gap:.5rem;margin-bottom:.4rem;font-size:.8rem;"><span style="color:#4ade80;margin-top:.125rem;">▸</span><span class="text-gray">M4 Max: hasta 546 GB/s ancho de banda</span></li>
+              <li style="display:flex;gap:.5rem;font-size:.8rem;"><span style="color:#4ade80;margin-top:.125rem;">▸</span><span class="text-gray">Mucho menor consumo por operación de IA</span></li>
+            </ul>
+          </div>
+        </div>
+        <div style="padding:1rem;border-radius:.75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+          <p class="text-white font-semibold text-sm mb-2">Modelo de memoria Apple M4 Max (2024)</p>
+          <div class="grid-4 gap-2">
+            <div style="text-align:center;padding:.625rem;border-radius:.5rem;background:rgba(168,85,247,.06);"><p style="color:#c084fc;font-weight:700;font-size:.875rem;">128 GB</p><p class="text-muted text-xs">LPDDR5X máx.</p></div>
+            <div style="text-align:center;padding:.625rem;border-radius:.5rem;background:rgba(168,85,247,.06);"><p style="color:#c084fc;font-weight:700;font-size:.875rem;">546 GB/s</p><p class="text-muted text-xs">Ancho de banda</p></div>
+            <div style="text-align:center;padding:.625rem;border-radius:.5rem;background:rgba(168,85,247,.06);"><p style="color:#c084fc;font-weight:700;font-size:.875rem;">3 nm</p><p class="text-muted text-xs">Proceso TSMC</p></div>
+            <div style="text-align:center;padding:.625rem;border-radius:.5rem;background:rgba(168,85,247,.06);"><p style="color:#c084fc;font-weight:700;font-size:.875rem;">&lt;15W</p><p class="text-muted text-xs">Consumo típico</p></div>
+          </div>
+        </div>
+      </div></div>
+
+      <div style="margin-top:3rem;padding:1.5rem;border-radius:1.25rem;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);">
+        <h3 class="text-white font-semibold mb-4">Continúa explorando</h3>
+        <div class="grid-4 gap-3">
+          <a onclick="navigate('comparacion')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#c084fc;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">Comparar tipos →</a>
+          <a onclick="navigate('rendimiento')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#c084fc;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">Rendimiento →</a>
+          <a onclick="navigate('glosario')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#c084fc;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">Glosario →</a>
+          <a onclick="navigate('quiz')" style="display:block;padding:.75rem;border-radius:.75rem;text-align:center;color:#c084fc;font-size:.875rem;font-weight:600;cursor:pointer;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);">Quiz →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARACION PAGE -->
+<div class="page" id="page-comparacion">
+  <div style="padding:6rem 1.25rem 5rem;">
+    <div class="max-5xl">
+      <a class="back-link" onclick="navigate('home')">← Volver al inicio</a>
+      <!-- Comparacion banner image -->
+      <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1100&q=80" alt="Comparación tipos de memoria" class="section-img-banner" />
+      <div class="mb-10">
+        <p class="section-label">Comparación</p>
+        <h1 class="text-4xl font-bold text-white mb-4">Tipos de Memoria <span class="gradient-text">Comparados</span></h1>
+        <p class="text-gray text-lg leading-relaxed" style="max-width:40rem;">Compara las especificaciones técnicas de SRAM, DRAM, DDR5, LPDDR5 y HBM3 en una tabla detallada. Haz clic en una columna para destacarla.</p>
+      </div>
+
+      <div class="comp-type-btns" id="comp-type-btns"></div>
+      <div class="comp-table-wrap mb-10">
+        <table id="comp-table"><thead><tr id="comp-thead"></tr></thead><tbody id="comp-tbody"></tbody></table>
+      </div>
+
+      <div class="grid-3 gap-5">
+        <div style="padding:1.25rem;border-radius:1.25rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);"><span style="font-size:1.875rem;display:block;margin-bottom:.5rem;">🚀</span><p class="text-muted text-xs uppercase tracking-wider mb-1">Más veloz (latencia)</p><p class="gradient-text font-bold text-lg">SRAM</p><p class="text-gray text-sm mt-2">Con menos de 1 ns de latencia, domina en cachés de CPU</p></div>
+        <div style="padding:1.25rem;border-radius:1.25rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);"><span style="font-size:1.875rem;display:block;margin-bottom:.5rem;">⚡</span><p class="text-muted text-xs uppercase tracking-wider mb-1">Mayor ancho de banda</p><p class="gradient-text font-bold text-lg">HBM3</p><p class="text-gray text-sm mt-2">819 GB/s por pila la hace ideal para IA y GPUs de alto rendimiento</p></div>
+        <div style="padding:1.25rem;border-radius:1.25rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);"><span style="font-size:1.875rem;display:block;margin-bottom:.5rem;">⚖️</span><p class="text-muted text-xs uppercase tracking-wider mb-1">Mejor balance precio/rendimiento</p><p class="gradient-text font-bold text-lg">DDR5</p><p class="text-gray text-sm mt-2">La elección dominante para sistemas de escritorio y servidores modernos</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div class="page" id="page-quiz">
+  <div style="padding:6rem 1.25rem 5rem;">
+    <div class="max-2xl">
+      <a class="back-link" onclick="navigate('home')">← Volver al inicio</a>
+      <!-- Quiz header image -->
+      <img src="imagenes/quiz.gif" alt="Quiz conocimiento tecnología" class="section-img-banner" />
+      <div class="mb-8">
+        <p class="section-label">Interactivo</p>
+        <h1 class="text-4xl font-bold text-white mb-3">Quiz de <span class="gradient-text">Memoria</span></h1>
+        <p class="text-gray">10 preguntas sobre RAM, DRAM, SRAM y tecnologías de memoria. ¡Demuestra lo que sabes!</p>
+      </div>
+      <div id="quiz-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GLOSARIO PAGE -->
+<div class="page" id="page-glosario">
+  <div style="padding:6rem 1.25rem 5rem;">
+    <div class="max-5xl">
+      <a class="back-link" onclick="navigate('home')">← Volver al inicio</a>
+      <!-- Glosario banner image -->
+      <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1100&q=80" alt="Libros referencia técnica" class="section-img-banner" />
+      <div class="mb-8">
+        <p class="section-label">Referencia</p>
+        <h1 class="text-4xl font-bold text-white mb-3">Glosario <span class="gradient-text">Técnico</span></h1>
+        <p class="text-gray text-lg">37 términos de memoria RAM organizados por categoría</p>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="search-input" type="search" id="glosario-search" placeholder="Buscar términos... (ej: latencia, DRAM, caché)" oninput="filterGlosario()" />
+      </div>
+      <div class="filter-btns" id="glosario-filters"></div>
+      <div id="glosario-count" class="text-muted text-sm mb-6" style="display:none;"></div>
+      <div id="glosario-content"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h3 class="gradient-text">MemoriaTech</h3>
+        <img src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=400&q=80" alt="RAM tecnología" style="width:100%;height:5rem;object-fit:cover;border-radius:.5rem;margin:1rem 0;opacity:.6;" />
+        <p>Plataforma educativa sobre la memoria interna del computador. RAM, DRAM, SRAM y los avances tecnológicos más recientes.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Secciones</h4>
+        <ul>
+          <li><a onclick="navigate('ram')">RAM</a></li>
+          <li><a onclick="navigate('dram')">DRAM</a></li>
+          <li><a onclick="navigate('sram')">SRAM</a></li>
+          <li><a onclick="navigate('rendimiento')">Rendimiento</a></li>
+          <li><a onclick="navigate('avances')">Avances</a></li>
+          <li><a onclick="navigate('comparacion')">Comparar</a></li>
+          <li><a onclick="navigate('quiz')">Quiz</a></li>
+          <li><a onclick="navigate('glosario')">Glosario</a></li>
+        </ul>
+      </div>
+      <div class="footer-newsletter">
+        <h4>Mantente actualizado</h4>
+        <!-- GIF relacionado con tecnología/datos/computación -->
+        <img
+          src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDhkNHJlMG1tc2tlbHV3MW5hc3Y2cGt5dnVsY2Q0ZWRqd3Q5cGV1ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/077i6AULCXc0FKTj9s/giphy.gif"
+          alt="Flujo de datos tecnología"
+          class="newsletter-gif"
+        />
+        <p>Recibe las últimas noticias sobre tecnología de memoria.</p>
+        <div class="newsletter-row">
+          <input type="email" class="newsletter-input" placeholder="tu@email.com" />
+          <button class="newsletter-btn">→</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 MemoriaTech — Todos los derechos reservados</p>
+      <div class="footer-tags"><span>#RAM</span><span>#DRAM</span><span>#SRAM</span><span>#DDR5</span><span>#HBM</span></div>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+
+<script>
+// ========================
+// STATE
+// ========================
+let currentPage = 'home';
+
+// ========================
+// LOGIN
+// ========================
+(function(){
+  const overlay = document.getElementById('login-overlay');
+  const dots = document.getElementById('login-dots');
+  // Animated dots
+  for(let i=0;i<20;i++){
+    const d=document.createElement('div');
+    d.className='login-dot';
+    d.style.cssText=`width:${Math.random()*4+2}px;height:${Math.random()*4+2}px;background:${i%2===0?'#a855f7':'#ec4899'};top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${Math.random()*3+2}s;animation-delay:${Math.random()*2}s;`;
+    dots.appendChild(d);
+  }
+  // Check session
+  if(sessionStorage.getItem('memoriaTechLogin')==='true'){
+    overlay.classList.add('hidden');
+  }
+  document.getElementById('login-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    sessionStorage.setItem('memoriaTechLogin','true');
+    overlay.classList.add('hidden');
+  });
+  document.getElementById('btn-logout').addEventListener('click',function(){
+    sessionStorage.removeItem('memoriaTechLogin');
+    overlay.classList.remove('hidden');
+    navigate('home');
+  });
+})();
+
+// ========================
+// NAVIGATION
+// ========================
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el){el.classList.add('active');}
+  currentPage=page;
+  window.scrollTo({top:0,behavior:'smooth'});
+  // Page-specific init
+  if(page==='comparacion') initComparacion();
+  if(page==='quiz') initQuiz();
+  if(page==='glosario') initGlosario();
+  if(page==='rendimiento') initRendimiento();
+}
+
+// ========================
+// SCROLL
+// ========================
+window.addEventListener('scroll',function(){
+  const y=window.scrollY;
+  const header=document.getElementById('header');
+  const bar=document.getElementById('scroll-bar');
+  const top=document.getElementById('back-to-top');
+  header.classList.toggle('scrolled',y>20);
+  top.classList.toggle('visible',y>400);
+  const total=document.documentElement.scrollHeight-window.innerHeight;
+  bar.style.width=(total>0?(y/total)*100:0)+'%';
+},{ passive:true });
+
+// ========================
+// MOBILE MENU
+// ========================
+let mobileOpen=false;
+function toggleMobile(){
+  mobileOpen=!mobileOpen;
+  document.getElementById('mobile-menu').style.display=mobileOpen?'block':'none';
+  document.getElementById('ham-icon').classList.toggle('hidden',mobileOpen);
+  document.getElementById('ham-close').classList.toggle('hidden',!mobileOpen);
+}
+function closeMobile(){
+  mobileOpen=false;
+  document.getElementById('mobile-menu').style.display='none';
+  document.getElementById('ham-icon').classList.remove('hidden');
+  document.getElementById('ham-close').classList.add('hidden');
+}
+
+// ========================
+// RENDIMIENTO — BENCH
+// ========================
+const benchmarks=[
+  {name:'DDR4-3200 CL16',latencyNs:10.0,bw:51.2,bar:42},
+  {name:'DDR4-3600 CL18',latencyNs:10.0,bw:57.6,bar:47},
+  {name:'DDR5-4800 CL40',latencyNs:16.7,bw:76.8,bar:62},
+  {name:'DDR5-5600 CL36',latencyNs:12.9,bw:89.6,bar:73},
+  {name:'DDR5-6000 CL36',latencyNs:12.0,bw:96.0,bar:78},
+  {name:'DDR5-6400 CL32',latencyNs:10.0,bw:102.4,bar:84},
+  {name:'DDR5-7200 CL34',latencyNs:9.4,bw:115.2,bar:94},
+  {name:'DDR5-8000 CL38',latencyNs:9.5,bw:128.0,bar:100},
+];
+let sortMode='bw';
+
+function initRendimiento(){
+  renderBench();
+}
+
+function sortBench(mode){
+  sortMode=mode;
+  document.getElementById('sort-bw').classList.toggle('active',mode==='bw');
+  document.getElementById('sort-latency').classList.toggle('active',mode==='latency');
+  renderBench();
+}
+
+function renderBench(){
+  const list=document.getElementById('bench-list');
+  if(!list)return;
+  const sorted=[...benchmarks].sort((a,b)=>sortMode==='latency'?a.latencyNs-b.latencyNs:b.bw-a.bw);
+  list.innerHTML=sorted.map((row,i)=>`
+    <div class="bench-row">
+      <div class="bench-info">
+        <div class="flex items-center gap-2">
+          <span class="text-muted text-xs" style="width:1rem;">${i+1}</span>
+          <span class="text-white font-semibold text-sm">${row.name}</span>
+        </div>
+        <div class="flex gap-4 text-xs">
+          <span style="color:#a78bfa;font-weight:600;">${row.bw} GB/s</span>
+          <span style="color:#f472b6;font-weight:600;">${row.latencyNs} ns</span>
+        </div>
+      </div>
+      <div class="bench-bar-bg"><div class="bench-bar" style="width:${row.bar}%"></div></div>
+    </div>`).join('');
+}
+
+// ========================
+// COMPARACION
+// ========================
+const memTypes=[
+  {name:'SRAM',full:'Static RAM',color:'#a78bfa',bg:'rgba(139,92,246,0.1)',border:'rgba(139,92,246,0.35)',specs:{speed:'< 1 ns',latency:'Ultra baja',voltage:'0.5–1.2 V',density:'Muy baja',cost:'Muy alto',refresh:false,nonvolatile:false,usage:'Caché L1/L2/L3',transistors:'6T por celda',power:'Bajo (estático)',cpuint:true,maxcap:'64 MB'}},
+  {name:'DRAM',full:'Dynamic RAM',color:'#f472b6',bg:'rgba(236,72,153,0.1)',border:'rgba(236,72,153,0.35)',specs:{speed:'10–60 ns',latency:'Alta',voltage:'1.1–1.5 V',density:'Muy alta',cost:'Bajo',refresh:true,nonvolatile:false,usage:'Memoria principal',transistors:'1T + 1C por celda',power:'Moderado',cpuint:false,maxcap:'128 GB/DIMM'}},
+  {name:'DDR5',full:'Double Data Rate 5',color:'#c084fc',bg:'rgba(168,85,247,0.1)',border:'rgba(168,85,247,0.35)',specs:{speed:'4800–8400 MT/s',latency:'~14 ns',voltage:'1.1 V',density:'Alta',cost:'Moderado',refresh:true,nonvolatile:false,usage:'PCs / servidores',transistors:'1T + 1C por celda',power:'Eficiente',cpuint:false,maxcap:'128 GB/DIMM'}},
+  {name:'LPDDR5',full:'Low Power DDR5',color:'#e879f9',bg:'rgba(217,70,239,0.1)',border:'rgba(217,70,239,0.35)',specs:{speed:'6400 MT/s',latency:'~15 ns',voltage:'0.5–1.05 V',density:'Alta',cost:'Alto',refresh:true,nonvolatile:false,usage:'Móviles / laptops',transistors:'1T + 1C por celda',power:'Muy bajo',cpuint:true,maxcap:'64 GB'}},
+  {name:'HBM3',full:'High Bandwidth Memory 3',color:'#fb7185',bg:'rgba(244,63,94,0.1)',border:'rgba(244,63,94,0.35)',specs:{speed:'819 GB/s/stack',latency:'~100 ns',voltage:'1.2 V',density:'Alta',cost:'Muy alto',refresh:true,nonvolatile:false,usage:'GPUs / IA',transistors:'1T + 1C por celda',power:'Alto (ancho banda)',cpuint:false,maxcap:'64 GB/stack'}},
+];
+const categories=[
+  {label:'Velocidad típica',key:'speed'},{label:'Latencia',key:'latency'},{label:'Voltaje operación',key:'voltage'},{label:'Densidad',key:'density'},{label:'Costo por GB',key:'cost'},{label:'Requiere refresco',key:'refresh'},{label:'No volátil',key:'nonvolatile'},{label:'Uso principal',key:'usage'},{label:'Transistores/celda',key:'transistors'},{label:'Consumo energético',key:'power'},{label:'Integración CPU',key:'cpuint'},{label:'Capacidad máx. módulo',key:'maxcap'},
+];
+let compHighlight=null;
+
+function initComparacion(){
+  renderCompBtns();
+  renderCompTable();
+}
+
+function renderCompBtns(){
+  const c=document.getElementById('comp-type-btns');
+  if(!c||c.dataset.init)return;
+  c.dataset.init='1';
+  c.innerHTML=memTypes.map(m=>`
+    <button class="comp-btn" id="comp-btn-${m.name}" onclick="toggleComp('${m.name}')" style="--comp-bg:${m.bg};--comp-border:${m.border};">
+      <div class="type-name" style="color:${m.color};">${m.name}</div>
+      <div class="type-full">${m.full}</div>
+    </button>`).join('');
+}
+
+function toggleComp(name){
+  compHighlight=compHighlight===name?null:name;
+  memTypes.forEach(m=>{
+    const btn=document.getElementById('comp-btn-'+m.name);
+    if(btn)btn.classList.toggle('active',compHighlight===m.name);
+  });
+  renderCompTable();
+}
+
+function renderCompTable(){
+  const thead=document.getElementById('comp-thead');
+  const tbody=document.getElementById('comp-tbody');
+  if(!thead||!tbody)return;
+  thead.innerHTML='<th>Característica</th>'+memTypes.map(m=>`<th style="${compHighlight===m.name?'background:'+m.bg:''};transition:background .2s;"><span style="color:${m.color};font-weight:700;">${m.name}</span><br><span style="color:#6b7280;font-size:.75rem;font-weight:400;">${m.full}</span></th>`).join('');
+  tbody.innerHTML=categories.map((cat,ri)=>`<tr style="background:${ri%2===0?'rgba(255,255,255,0.02)':'transparent'};border-bottom:1px solid rgba(255,255,255,.05);">
+    <td>${cat.label}</td>
+    ${memTypes.map(m=>`<td style="${compHighlight===m.name?'background:'+m.bg:''};transition:background .2s;">${cellRender(m.specs[cat.key])}</td>`).join('')}
+  </tr>`).join('');
+}
+
+function cellRender(val){
+  if(typeof val==='boolean') return val?'<span class="check-icon">✓</span>':'<span class="x-icon">✗</span>';
+  if(val===null)return '<span style="color:#6b7280;">—</span>';
+  return `<span style="color:#fff;font-size:.75rem;font-weight:500;">${val}</span>`;
+}
+
+// ========================
+// QUIZ
+// ========================
+const questions=[
+  {q:'¿Cuántos transistores por celda usa la SRAM?',options:['1 transistor + 1 capacitor','4 transistores','6 transistores','8 transistores'],correct:2,explanation:'La SRAM usa 6 transistores (6T) por celda formando un flip-flop biestable, lo que la hace más rápida pero menos densa que la DRAM.'},
+  {q:'¿Qué significa DDR en el contexto de la memoria RAM?',options:['Dynamic Data Rate','Double Data Rate','Dual Drive Record','Direct Data Register'],correct:1,explanation:"DDR significa 'Double Data Rate' — transfiere datos en ambos flancos del reloj (subida y bajada), duplicando el ancho de banda frente a la SDR."},
+  {q:'¿Por qué la DRAM necesita ciclos de refresco?',options:['Para mantener la temperatura estable','Para sincronizarse con el CPU','Porque el condensador pierde carga con el tiempo','Para corregir errores de paridad'],correct:2,explanation:'El condensador en cada celda DRAM se descarga naturalmente con el tiempo. Se debe releer y reescribir cada fila cada ~64 ms para evitar pérdida de datos.'},
+  {q:'¿Cuál es el voltaje de operación típico del DDR5?',options:['2.5 V','1.8 V','1.5 V','1.1 V'],correct:3,explanation:'DDR5 opera a 1.1V, reduciendo el consumo energético frente a DDR4 (1.2V), DDR3 (1.5V) y DDR2 (1.8V).'},
+  {q:'¿En qué nivel de caché se usa principalmente la SRAM más rápida?',options:['L4 (external)','L3 (compartido)','L2 (por núcleo)','L1 (por núcleo)'],correct:3,explanation:'La caché L1 es la más cercana al núcleo del procesador, con la menor latencia (~1 ns). Es la SRAM más rápida y costosa, con solo 32-64 KB típicamente.'},
+  {q:'¿Qué tipo de memoria ofrece el mayor ancho de banda para GPUs modernas?',options:['DDR4','LPDDR5','HBM3','GDDR6'],correct:2,explanation:'HBM3 (High Bandwidth Memory) ofrece hasta 819 GB/s por pila usando tecnología de apilamiento con conexiones TSV, ideal para GPUs y aceleradores de IA.'},
+  {q:"¿Qué característica define a la memoria 'volátil'?",options:['Opera a alto voltaje','Pierde los datos al quitar la energía','Requiere refrigeración activa','Solo puede leerse una vez'],correct:1,explanation:'La memoria volátil pierde todos sus datos cuando se interrumpe la alimentación eléctrica. Tanto la SRAM como la DRAM son volátiles.'},
+  {q:'¿Cuándo se lanzó la primera DRAM comercial (Intel 1103)?',options:['1958','1966','1970','1980'],correct:2,explanation:'Intel lanzó el chip 1103 en 1970 — la primera DRAM comercial de 1 KB, basada en la patente de Robert Dennard de 1966, que revolucionó la industria.'},
+  {q:"¿Qué ventaja tiene el modo 'dual channel' de RAM?",options:['Reduce la latencia a la mitad','Duplica el ancho de banda disponible','Aumenta la frecuencia operativa','Mejora la corrección de errores'],correct:1,explanation:'El modo dual channel usa dos módulos en paralelo, formando un bus de 128 bits en lugar de 64 bits, duplicando efectivamente el ancho de banda de memoria.'},
+  {q:'¿Qué es LPDDR y para qué se usa principalmente?',options:['Large Page DDR — para servidores','Low Power DDR — para móviles y laptops','Linear Phase DDR — para DSPs','Level Protection DDR — para militares'],correct:1,explanation:'LPDDR (Low Power DDR) está optimizada para bajo consumo energético, esencial en smartphones, tablets y ultrabooks donde la batería es limitada.'},
+];
+
+let qState={current:0,selected:null,answered:false,score:0,finished:false,answers:[]};
+
+function initQuiz(){
+  qState={current:0,selected:null,answered:false,score:0,finished:false,answers:new Array(questions.length).fill(null)};
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const c=document.getElementById('quiz-container');
+  if(!c)return;
+  if(qState.finished){ renderQuizResults(); return; }
+  const q=questions[qState.current];
+  const pct=((qState.current+(qState.answered?1:0))/questions.length)*100;
+  c.innerHTML=`
+    <div>
+      <div class="flex justify-between text-xs text-gray mb-2"><span>Pregunta ${qState.current+1} de ${questions.length}</span><span>Puntuación: ${qState.score}/${qState.current+(qState.answered?1:0)}</span></div>
+      <div class="quiz-bar"><div class="quiz-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div style="padding:1.5rem;border-radius:1.25rem;margin-bottom:1.25rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);">
+      <h2 style="color:#fff;font-size:1.125rem;font-weight:600;line-height:1.6;">${q.q}</h2>
+    </div>
+    <div id="quiz-options">
+      ${q.options.map((opt,i)=>{
+        let cls='quiz-option';
+        let letterCls='opt-letter';
+        if(qState.answered){
+          if(i===q.correct){cls+=' correct';letterCls+=' correct';}
+          else if(i===qState.selected&&qState.selected!==q.correct){cls+=' wrong';letterCls+=' wrong';}
+          cls+=' answered';
+        }
+        const icon=qState.answered&&i===q.correct?'<svg style="margin-left:auto;flex-shrink:0;" width="16" height="16" fill="none" stroke="#4ade80" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>':qState.answered&&i===qState.selected&&qState.selected!==q.correct?'<svg style="margin-left:auto;flex-shrink:0;" width="16" height="16" fill="none" stroke="#f87171" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>':'';
+        return `<button class="${cls}" onclick="selectAnswer(${i})"><span class="${letterCls}">${['A','B','C','D'][i]}</span><span>${opt}</span>${icon}</button>`;
+      }).join('')}
+    </div>
+    <div id="quiz-explanation" class="quiz-explanation ${qState.answered?'visible':''}">
+      <p style="color:#c084fc;font-weight:600;font-size:.875rem;margin-bottom:.25rem;">💡 Explicación</p>
+      <p class="text-gray text-sm leading-relaxed">${q.explanation}</p>
+    </div>
+    <button class="quiz-nav-btn ${qState.answered?'visible':''}" onclick="nextQuestion()">
+      ${qState.current<questions.length-1?'<span>Siguiente pregunta</span><span>›</span>':'<span>🏆</span><span>Ver resultados</span>'}
+    </button>`;
+}
+
+function selectAnswer(idx){
+  if(qState.answered)return;
+  qState.selected=idx;
+  qState.answered=true;
+  const q=questions[qState.current];
+  if(idx===q.correct)qState.score++;
+  qState.answers[qState.current]=idx;
+  renderQuiz();
+}
+
+function nextQuestion(){
+  if(qState.current<questions.length-1){
+    qState.current++;
+    qState.selected=null;
+    qState.answered=false;
+  } else {
+    qState.finished=true;
+  }
+  renderQuiz();
+}
+
+function renderQuizResults(){
+  const c=document.getElementById('quiz-container');
+  if(!c)return;
+  const pct=Math.round((qState.score/questions.length)*100);
+  const emoji=pct===100?'🏆':pct>=80?'🥇':pct>=60?'🥈':pct>=40?'🥉':'📚';
+  const msg=pct===100?'¡Perfecto! Eres un experto en memoria.':pct>=80?'¡Excelente! Tienes un gran dominio del tema.':pct>=60?'Bien hecho. Sigue repasando los conceptos.':pct>=40?'Vas por buen camino. Te recomendamos repasar las secciones.':'Sigue estudiando. Las secciones de RAM, DRAM y SRAM te ayudarán.';
+  c.innerHTML=`
+    <div class="result-card">
+      <div style="font-size:3.75rem;margin-bottom:1rem;">${emoji}</div>
+      <h2 style="font-size:1.875rem;font-weight:700;color:#fff;margin-bottom:.5rem;">${qState.score} / ${questions.length} correctas</h2>
+      <div class="gradient-text" style="font-size:3rem;font-weight:700;margin-bottom:.75rem;">${pct}%</div>
+      <p class="text-gray">${msg}</p>
+    </div>
+    <h3 class="text-white font-semibold mb-4">Revisión de respuestas:</h3>
+    ${questions.map((q,i)=>{
+      const ok=qState.answers[i]===q.correct;
+      return `<div class="review-item ${ok?'review-correct':'review-wrong'}">
+        ${ok?'<svg width="18" height="18" fill="none" stroke="#4ade80" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:.125rem;"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>':'<svg width="18" height="18" fill="none" stroke="#f87171" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:.125rem;"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>'}
+        <div style="flex:1;min-width:0;"><p style="color:#fff;font-size:.875rem;font-weight:500;">${q.q}</p>${!ok?`<p style="color:#4ade80;font-size:.75rem;margin-top:.25rem;">✓ ${q.options[q.correct]}</p>`:''}</div>
+      </div>`;
+    }).join('')}
+    <div class="flex gap-4 flex-wrap mt-6">
+      <button onclick="initQuiz()" style="flex:1;padding:.875rem;background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;font-weight:600;border:none;border-radius:.75rem;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:.5rem;">↺ Repetir quiz</button>
+      <button onclick="navigate('home')" style="flex:1;padding:.875rem;color:#fff;font-weight:600;border:1px solid rgba(168,85,247,.5);border-radius:.75rem;cursor:pointer;font-family:inherit;background:transparent;">Ver secciones</button>
+    </div>`;
+}
+
+// ========================
+// GLOSARIO
+// ========================
+const terms=[
+  {term:'DRAM',category:'Tipo de memoria',definition:'Dynamic Random Access Memory. Almacena bits usando condensadores que se descargan con el tiempo, requiriendo ciclos de refresco periódicos.'},
+  {term:'SRAM',category:'Tipo de memoria',definition:'Static Random Access Memory. Usa flip-flops de 6 transistores sin necesitar refresco. Más rápida, costosa y de menor densidad que la DRAM.'},
+  {term:'DDR',category:'Estándar',definition:'Double Data Rate. Transfiere datos en ambos flancos del reloj (subida y bajada), duplicando el ancho de banda frente a SDR.'},
+  {term:'DDR5',category:'Estándar',definition:'Quinta generación de DDR. Velocidades de 4800–8400+ MT/s, 1.1V, PMIC integrado y ECC on-die. Sucesor de DDR4.'},
+  {term:'DDR4',category:'Estándar',definition:'Cuarta generación DDR. Velocidades 1600–3200 MT/s a 1.2V. Estándar dominante de 2014 a 2022.'},
+  {term:'DDR3',category:'Estándar',definition:'Tercera generación DDR. Velocidades 800–2133 MT/s a 1.5V. Predominante en sistemas de 2007–2014.'},
+  {term:'LPDDR',category:'Estándar',definition:'Low Power DDR. Variante de bajo consumo de DDR para móviles, tablets y ultrabooks. Opera a voltajes menores (0.5–1.05V).'},
+  {term:'LPDDR5',category:'Estándar',definition:'Quinta generación de LPDDR. Velocidades hasta 6400 MT/s, voltaje 0.5–1.05V. Usada en smartphones flagship y laptops premium.'},
+  {term:'LPDDR5X',category:'Estándar',definition:'Versión extendida de LPDDR5 con velocidades hasta 8533 MT/s. Presente en dispositivos de ultra alta gama desde 2022.'},
+  {term:'GDDR',category:'Estándar',definition:'Graphics Double Data Rate. Variante de DRAM optimizada para GPUs con mayor ancho de banda pero mayor consumo que LPDDR.'},
+  {term:'GDDR6',category:'Estándar',definition:'Sexta generación de memoria para gráficos. Hasta 16 Gbps por pin, usada en GPUs gaming modernas como la RTX 4090.'},
+  {term:'HBM',category:'Tecnología',definition:'High Bandwidth Memory. Apila múltiples capas de DRAM con conexiones TSV para lograr ancho de banda extremo en una huella muy pequeña.'},
+  {term:'HBM3',category:'Tecnología',definition:'Tercera generación de HBM. Hasta 819 GB/s por pila. Usada en aceleradores de IA como NVIDIA H100 y AMD Instinct MI300.'},
+  {term:'HBM3E',category:'Tecnología',definition:'Versión extendida de HBM3 con hasta 1.2 TB/s por pila. Presente en NVIDIA H200 y AMD MI300X para workloads de IA masivos.'},
+  {term:'TSV',category:'Tecnología',definition:'Through-Silicon Via. Conexiones verticales que atraviesan el silicio para interconectar capas apiladas en memorias HBM y chips 3D.'},
+  {term:'CAS Latency (CL)',category:'Rendimiento',definition:'Column Address Strobe Latency. Número de ciclos de reloj entre que se solicita una dirección de columna y que los datos están disponibles.'},
+  {term:'Latencia',category:'Rendimiento',definition:'Tiempo que tarda el sistema en responder a una solicitud de datos. Se mide en nanosegundos (ns). Menor latencia = mayor velocidad de respuesta.'},
+  {term:'Ancho de banda',category:'Rendimiento',definition:'Cantidad de datos que pueden transferirse por segundo, medida en GB/s o TB/s. Determina el throughput de memoria.'},
+  {term:'MHz / MT/s',category:'Rendimiento',definition:'Megatransferencias por segundo. La velocidad efectiva de DDR es el doble de su frecuencia base (1600 MHz → 3200 MT/s).'},
+  {term:'ECC',category:'Confiabilidad',definition:'Error-Correcting Code. Tecnología que detecta y corrige errores de un bit en memoria, esencial en servidores y estaciones de trabajo.'},
+  {term:'Dual Channel',category:'Arquitectura',definition:'Modo que usa dos módulos de RAM en paralelo para duplicar el bus a 128 bits, aumentando el ancho de banda disponible.'},
+  {term:'Quad Channel',category:'Arquitectura',definition:'Extensión de dual channel que usa cuatro módulos en paralelo (bus 256-bit), típico en plataformas HEDT y servidores.'},
+  {term:'DIMM',category:'Hardware',definition:'Dual In-line Memory Module. Módulo de memoria para equipos de escritorio con 240/288 pines.'},
+  {term:'SO-DIMM',category:'Hardware',definition:'Small Outline DIMM. Versión compacta del DIMM para laptops y Mini-ITX, con 200/260 pines según generación.'},
+  {term:'XMP',category:'Overclocking',definition:'Extreme Memory Profile (Intel). Perfiles de overclocking guardados en el módulo que permiten operar a la frecuencia nominal con un clic.'},
+  {term:'EXPO',category:'Overclocking',definition:'Extended Profiles for Overclocking (AMD). Equivalente de XMP para plataformas AMD. Activa la frecuencia y timings optimizados.'},
+  {term:'Caché L1',category:'Caché CPU',definition:'Primer nivel de caché, más rápida y pequeña (32–64 KB). Dividida en L1i (instrucciones) y L1d (datos). Latencia ~1 ns.'},
+  {term:'Caché L2',category:'Caché CPU',definition:'Segundo nivel de caché por núcleo, más grande (256 KB–2 MB). Unificada. Latencia ~4 ns. Intermediaria entre L1 y L3.'},
+  {term:'Caché L3',category:'Caché CPU',definition:'Caché de último nivel, compartida entre núcleos (8–64 MB). Actúa como puente entre L2 y la RAM principal. Latencia ~10-30 ns.'},
+  {term:'PMIC',category:'Hardware',definition:'Power Management Integrated Circuit. En DDR5, el regulador de voltaje se integra en el módulo (antes estaba en la placa madre).'},
+  {term:'Refresco',category:'DRAM',definition:'Operación que relée y reescribe las celdas DRAM para evitar pérdida de datos. Se realiza cada ~64 ms por fila completa.'},
+  {term:'Flip-flop',category:'SRAM',definition:'Circuito biestable formado por inversores cruzados que almacena un bit de forma estable sin necesidad de refresco en la SRAM.'},
+  {term:'CXL',category:'Tecnología',definition:'Compute Express Link. Protocolo sobre PCIe para memoria coherente compartida entre CPUs, GPUs y aceleradores en centros de datos.'},
+  {term:'PMem',category:'Tecnología',definition:'Persistent Memory. Memoria no volátil con velocidad similar a DRAM. Datos persisten sin energía. Ej: Intel Optane DCPMM.'},
+  {term:'Dirección de memoria',category:'Arquitectura',definition:'Número único que identifica cada posición en la memoria. El controlador usa filas y columnas para acceder directamente a cualquier celda.'},
+  {term:'Bus de memoria',category:'Arquitectura',definition:'Conjunto de líneas eléctricas que conectan el CPU con la RAM. El ancho del bus (64-bit en DDR) determina los datos por transferencia.'},
+  {term:'Controlador de memoria',category:'Arquitectura',definition:'Circuito (integrado en el CPU desde Sandy Bridge) que gestiona el acceso, refresco y temporización de los módulos de RAM.'},
+];
+
+const allCategories=[...new Set(terms.map(t=>t.category))].sort();
+let activeCategory=null;
+
+function initGlosario(){
+  if(document.getElementById('glosario-filters').dataset.init)return;
+  renderGlosarioFilters();
+  renderGlosario();
+  document.getElementById('glosario-filters').dataset.init='1';
+}
+
+function renderGlosarioFilters(){
+  const f=document.getElementById('glosario-filters');
+  f.innerHTML=`<button class="filter-btn active" id="filter-all" onclick="setGlosarioCat(null)">Todos (${terms.length})</button>`+
+    allCategories.map(cat=>`<button class="filter-btn" id="filter-${cat}" onclick="setGlosarioCat('${cat}')">${cat} (${terms.filter(t=>t.category===cat).length})</button>`).join('');
+}
+
+function setGlosarioCat(cat){
+  activeCategory=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  const btn=cat?document.getElementById('filter-'+cat):document.getElementById('filter-all');
+  if(btn)btn.classList.add('active');
+  renderGlosario();
+}
+
+function filterGlosario(){renderGlosario();}
+
+function renderGlosario(){
+  const search=(document.getElementById('glosario-search')||{}).value||'';
+  const filtered=terms.filter(t=>{
+    const ms=t.term.toLowerCase().includes(search.toLowerCase())||t.definition.toLowerCase().includes(search.toLowerCase());
+    const mc=!activeCategory||t.category===activeCategory;
+    return ms&&mc;
+  });
+  const countEl=document.getElementById('glosario-count');
+  if(search){countEl.style.display='block';countEl.textContent=`${filtered.length} ${filtered.length===1?'término encontrado':'términos encontrados'} para "${search}"`;}
+  else{countEl.style.display='none';}
+  
+  const grouped={};
+  allCategories.forEach(cat=>{
+    const ct=filtered.filter(t=>t.category===cat);
+    if(ct.length>0)grouped[cat]=ct;
+  });
+  
+  const content=document.getElementById('glosario-content');
+  if(Object.keys(grouped).length===0){
+    content.innerHTML='<div style="text-align:center;padding:5rem 0;"><p style="font-size:2.5rem;margin-bottom:1rem;">🔍</p><p style="color:#fff;font-weight:600;">No se encontraron términos</p><p style="color:#6b7280;font-size:.875rem;margin-top:.5rem;">Intenta con otra búsqueda</p></div>';
+    return;
+  }
+  content.innerHTML=Object.entries(grouped).map(([cat,catTerms])=>`
+    <div class="cat-section">
+      <div class="cat-header"><h2 class="cat-title">${cat}</h2><div class="cat-line"></div><span class="cat-count">${catTerms.length} términos</span></div>
+      <div class="terms-grid">
+        ${catTerms.map(t=>`<div class="term-card"><div class="term-header"><h3 class="term-name">${t.term}</h3><span class="term-cat">${t.category}</span></div><p class="term-def">${t.definition}</p></div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ========================
+// INIT
+// ========================
+document.addEventListener('DOMContentLoaded',function(){
+  // nothing extra needed
+});
+</script>
+</body>
+</html>
